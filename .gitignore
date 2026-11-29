@@ -1,0 +1,15 @@
+# WorkBuddy 本地数据（记忆、日志、会话）
+.workbuddy/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.idea/
+.vscode/
+
+# Office 临时文件
+~$*.docx
+~$*.xlsx
+~$*.pptx

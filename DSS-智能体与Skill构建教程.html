@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSS 平台智能体与 Skill 构建教程</title>
+<style>
+  :root{
+    --ink:#1f2328;
+    --ink-2:#4a5158;
+    --ink-3:#6b7280;
+    --line:#e3e6ea;
+    --bg:#ffffff;
+    --bg-soft:#f7f8fa;
+    --bg-code:#f6f8fa;
+
+    --agent:#1a73e8;  --agent-bg:#e8f0fe;
+    --skill:#188038;  --skill-bg:#e6f4ea;
+    --prompt:#b06000; --prompt-bg:#fef7e0;
+    --llm:#c5221f;    --llm-bg:#fce8e6;
+    --mcp:#7b1fa2;    --mcp-bg:#f3e8fd;
+    --data:#5f6368;   --data-bg:#f1f3f4;
+
+    --warn-bg:#fff8e1; --warn-line:#f0c040;
+    --tip-bg:#eef7f1;  --tip-line:#7cb894;
+    --bad-bg:#fdecea;  --bad-line:#e8a19c;
+  }
+  *{box-sizing:border-box;-webkit-text-size-adjust:100%;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; padding:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",sans-serif;
+    font-size:16px;
+    line-height:1.78;
+    letter-spacing:.01em;
+    word-break:break-word;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px 100px;}
+
+  /* ---------- 封面 ---------- */
+  header.cover{
+    padding:44px 0 30px;
+    border-bottom:3px solid var(--ink);
+    margin-bottom:34px;
+  }
+  header.cover .kicker{
+    font-size:12.5px;letter-spacing:.14em;color:var(--ink-3);
+    text-transform:uppercase;margin-bottom:14px;
+  }
+  header.cover h1{
+    font-size:27px;line-height:1.4;margin:0;font-weight:700;letter-spacing:-.01em;
+  }
+  header.cover h1 .hl{
+    background:linear-gradient(transparent 62%, #ffe9a8 62%);
+  }
+
+  /* ---------- 速查索引 ---------- */
+  .index{
+    background:var(--bg-soft);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:20px 18px;
+    margin-bottom:44px;
+  }
+  .index h2{
+    font-size:15px;margin:0 0 14px;letter-spacing:.02em;color:var(--ink);
+  }
+  .index ol{
+    margin:0;padding-left:20px;font-size:14.5px;color:var(--ink-2);
+  }
+  .index li{margin-bottom:7px;}
+  .index a{color:var(--ink-2);text-decoration:none;border-bottom:1px dotted #b9bec6;}
+  .index a:hover{color:var(--agent);border-color:var(--agent);}
+  .index .q{color:var(--ink-3);font-size:13px;}
+
+  /* ---------- 标题 ---------- */
+  h2.chap{
+    font-size:21px;margin:56px 0 6px;line-height:1.45;font-weight:700;
+    padding-top:22px;border-top:1px solid var(--line);
+  }
+  h2.chap .num{
+    display:inline-block;
+    font-size:12px;letter-spacing:.1em;color:var(--agent);
+    background:var(--agent-bg);border-radius:4px;
+    padding:2px 8px;margin-bottom:12px;font-weight:600;
+    vertical-align:middle;
+  }
+  h3{
+    font-size:17px;margin:34px 0 12px;font-weight:650;line-height:1.5;
+    padding-left:11px;border-left:3px solid var(--agent);
+  }
+  h4{font-size:15.5px;margin:24px 0 8px;font-weight:650;}
+  p{margin:0 0 14px;}
+  a{color:var(--agent);}
+  strong{font-weight:650;}
+  em{font-style:normal;background:linear-gradient(transparent 60%,#ffe9a8 60%);}
+
+  /* ---------- 概念卡 ---------- */
+  .card{
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:20px 18px 6px;
+    margin:20px 0 24px;
+    background:#fff;
+    position:relative;
+  }
+  .card::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+    border-radius:10px 0 0 10px;
+  }
+  .card.c-agent::before{background:var(--agent);}
+  .card.c-skill::before{background:var(--skill);}
+  .card.c-prompt::before{background:var(--prompt);}
+  .card.c-llm::before{background:var(--llm);}
+  .card.c-mcp::before{background:var(--mcp);}
+  .card.c-data::before{background:var(--data);}
+
+  .card .tag{
+    display:inline-block;font-size:11.5px;letter-spacing:.08em;
+    padding:2px 8px;border-radius:4px;margin-bottom:10px;font-weight:600;
+  }
+  .c-agent .tag{background:var(--agent-bg);color:var(--agent);}
+  .c-skill .tag{background:var(--skill-bg);color:var(--skill);}
+  .c-prompt .tag{background:var(--prompt-bg);color:var(--prompt);}
+  .c-llm .tag{background:var(--llm-bg);color:var(--llm);}
+  .c-mcp .tag{background:var(--mcp-bg);color:var(--mcp);}
+
+  .card h3{
+    border-left:none;padding-left:0;margin:0 0 12px;font-size:18px;
+  }
+  .oneline{
+    font-size:15px;background:var(--bg-soft);
+    border-radius:6px;padding:10px 12px;margin-bottom:16px;
+    color:var(--ink);
+  }
+  .oneline b{color:var(--ink);}
+
+  .analogy{
+    border-left:2px solid #c9ced6;
+    padding:2px 0 2px 14px;
+    margin:0 0 16px;
+    color:var(--ink-2);
+    font-size:15px;
+  }
+  .analogy::before{
+    content:"用 Fab 的话说";display:block;font-size:11.5px;letter-spacing:.1em;
+    color:var(--ink-3);margin-bottom:6px;font-weight:600;
+  }
+
+  /* ---------- 失效边界 ---------- */
+  .fail{
+    border:1px solid var(--bad-line);
+    background:var(--bad-bg);
+    border-radius:8px;
+    padding:12px 14px;
+    margin:0 0 18px;
+    font-size:14px;
+  }
+  .fail .h{
+    font-weight:650;color:#a52714;font-size:13.5px;margin-bottom:8px;
+    display:flex;align-items:center;gap:6px;
+  }
+  .fail ul{margin:0;padding-left:18px;}
+  .fail li{margin-bottom:5px;color:#5d2b25;}
+
+  /* ---------- 提示块 ---------- */
+  .note{
+    border-radius:8px;padding:14px 16px;margin:20px 0;font-size:14.5px;
+    border:1px solid var(--tip-line);
+    background:var(--tip-bg);
+  }
+  .note.warn{border-color:var(--warn-line);background:var(--warn-bg);}
+  .note .h{font-weight:650;margin-bottom:6px;font-size:14px;}
+  .note p:last-child{margin-bottom:0;}
+
+  .keyline{
+    text-align:center;
+    font-size:16.5px;
+    font-weight:650;
+    margin:30px 0;
+    padding:18px 16px;
+    background:#fff;
+    border-top:2px solid var(--ink);
+    border-bottom:2px solid var(--ink);
+    line-height:1.65;
+  }
+
+  /* ---------- 表格 ---------- */
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0 22px;border:1px solid var(--line);border-radius:8px;}
+  table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px;}
+  table.narrow{min-width:0;}
+  th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);}
+  th{background:var(--bg-soft);font-weight:650;font-size:13.5px;color:var(--ink);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  td b{font-weight:650;}
+
+  /* ---------- 代码 / 提示词 ---------- */
+  pre{
+    background:var(--bg-code);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:14px 15px;
+    overflow-x:auto;
+    font-size:13px;
+    line-height:1.72;
+    margin:14px 0 20px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    white-space:pre;
+    color:#24292f;
+  }
+  code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.9em;background:var(--bg-code);
+    padding:1.5px 5px;border-radius:4px;border:1px solid var(--line);
+  }
+  pre code{background:none;border:none;padding:0;font-size:inherit;}
+
+  /* ---------- CSS 流程图 ---------- */
+  .flow{margin:22px 0 26px;}
+  .flow .row{
+    display:flex;align-items:stretch;gap:10px;
+    flex-wrap:wrap;
+  }
+  .flow .step{
+    flex:1 1 180px;
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    padding:11px 13px;
+    font-size:13.5px;
+    line-height:1.6;
+    background:#fff;
+  }
+  .flow .step .t{font-weight:650;font-size:14px;display:block;margin-bottom:2px;}
+  .flow .step .d{color:var(--ink-3);font-size:12.5px;}
+  .flow .arrow{
+    display:flex;align-items:center;justify-content:center;
+    color:#b0b6be;font-size:16px;flex:0 0 auto;
+  }
+  .flow.vert .row{flex-direction:column;}
+  .flow.vert .arrow{
+    padding:2px 0;
+  }
+  .flow.vert .arrow::before{content:"↓";}
+  .flow.horiz .arrow::before{content:"→";}
+  @media(max-width:560px){
+    .flow.horiz .row{flex-direction:column;}
+    .flow.horiz .arrow::before{content:"↓";}
+  }
+
+  .s-agent{border-color:var(--agent);background:var(--agent-bg);}
+  .s-skill{border-color:var(--skill);background:var(--skill-bg);}
+  .s-prompt{border-color:var(--prompt);background:var(--prompt-bg);}
+  .s-llm{border-color:var(--llm);background:var(--llm-bg);}
+  .s-mcp{border-color:var(--mcp);background:var(--mcp-bg);}
+  .s-data{border-color:var(--data);background:var(--data-bg);}
+
+  .layer-label{
+    font-size:11.5px;letter-spacing:.1em;color:var(--ink-3);
+    font-weight:600;margin:0 0 8px;
+  }
+
+  /* ---------- SVG 图解 ---------- */
+  figure.visual{
+    margin:22px 0 28px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
+    background:#fff;
+    box-shadow:0 5px 20px rgba(31,35,40,.055);
+  }
+  figure.visual .visual-title{
+    padding:12px 16px;
+    border-bottom:1px solid var(--line);
+    background:var(--bg-soft);
+    font-size:14px;
+    font-weight:650;
+    line-height:1.55;
+  }
+  figure.visual .visual-title span{
+    color:var(--ink-3);font-weight:400;font-size:12.5px;margin-left:8px;
+  }
+  .diagram-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff;}
+  svg.diagram{
+    display:block;width:100%;height:auto;min-width:0;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  svg.diagram.tall{min-width:0;}
+  figure.visual figcaption{
+    padding:10px 16px 12px;
+    border-top:1px solid var(--line);
+    color:var(--ink-3);
+    font-size:12.5px;
+    line-height:1.65;
+    background:#fff;
+  }
+  .swipe-hint{display:none;}
+  @media(max-width:700px){
+    .swipe-hint{display:inline;color:var(--agent);}
+    figure.visual .visual-title span{display:block;margin:2px 0 0;}
+    svg.diagram{min-width:920px;}
+    svg.diagram.tall{min-width:840px;}
+  }
+
+  /* ---------- 配图位 ---------- */
+  figure.shot{
+    margin:20px 0 24px;
+    border:2px dashed #b9c4d2;
+    border-radius:10px;
+    background:#fafcfe;
+    overflow:hidden;
+  }
+  figure.shot .shot-tag{
+    background:#e9eff7;color:#2a5c96;
+    font-size:12px;font-weight:700;letter-spacing:.06em;
+    padding:7px 13px;
+    border-bottom:1px dashed #b9c4d2;
+  }
+  figure.shot .shot-placeholder{
+    padding:28px 16px;
+    text-align:center;
+    color:#7e8b9c;
+    font-size:13.5px;
+    line-height:1.7;
+  }
+  figure.shot .shot-placeholder .big{
+    display:block;font-size:14.5px;font-weight:650;color:#5d6b7d;margin-bottom:4px;
+  }
+  figure.shot .shot-spec{
+    border-top:1px dashed #b9c4d2;
+    padding:12px 14px;
+    font-size:13px;
+    line-height:1.75;
+    color:var(--ink-2);
+    background:#fff;
+  }
+  figure.shot .shot-spec dl{
+    margin:0;
+    display:grid;
+    grid-template-columns:auto 1fr;
+    column-gap:8px;
+    row-gap:5px;
+  }
+  figure.shot .shot-spec dt{font-weight:650;color:var(--ink);white-space:nowrap;}
+  figure.shot .shot-spec dd{margin:0;}
+  @media(max-width:480px){
+    figure.shot .shot-spec dl{grid-template-columns:1fr;row-gap:2px;}
+    figure.shot .shot-spec dd{margin-bottom:6px;}
+  }
+
+  /* 操作步骤块 */
+  .opstep{
+    border:1px solid var(--line);
+    border-radius:9px;
+    margin:16px 0 20px;
+    overflow:hidden;
+  }
+  .opstep .op-h{
+    background:var(--bg-soft);
+    padding:10px 14px;
+    font-weight:650;
+    font-size:14.5px;
+    border-bottom:1px solid var(--line);
+    display:flex;gap:9px;align-items:baseline;
+  }
+  .opstep .op-h .n{
+    color:var(--agent);font-size:13px;font-weight:700;flex:0 0 auto;
+  }
+  .opstep .op-b{padding:14px 14px 4px;font-size:14.5px;}
+  .op-row{
+    display:grid;
+    grid-template-columns:74px 1fr;
+    gap:10px;
+    padding:9px 0;
+    border-bottom:1px dashed var(--line);
+  }
+  .op-row:last-child{border-bottom:none;}
+  .op-row .k{
+    font-size:12.5px;font-weight:650;color:var(--ink-3);
+    letter-spacing:.04em;padding-top:1px;
+  }
+  .op-row .v{font-size:14.5px;}
+  .op-row.loc .v{color:#2a5c96;font-weight:600;}
+  .op-row.ok .v{color:#166534;font-weight:600;}
+
+  /* 对比 */
+  .cmp{display:grid;gap:12px;margin:18px 0 22px;}
+  .cmp .bad,.cmp .good{border-radius:8px;padding:12px 14px;font-size:14px;}
+  .cmp .bad{background:var(--bad-bg);border:1px solid var(--bad-line);}
+  .cmp .good{background:var(--tip-bg);border:1px solid var(--tip-line);}
+  .cmp .lbl{font-size:12px;font-weight:700;letter-spacing:.08em;margin-bottom:6px;}
+  .cmp .bad .lbl{color:#a52714;}
+  .cmp .good .lbl{color:#166534;}
+  .cmp pre{margin:8px 0 0;background:#fff;}
+
+  .numlist{counter-reset:n;list-style:none;padding:0;margin:16px 0 20px;}
+  .numlist>li{
+    counter-increment:n;
+    position:relative;
+    padding-left:34px;
+    margin-bottom:14px;
+    font-size:15px;
+  }
+  .numlist>li::before{
+    content:counter(n);
+    position:absolute;left:0;top:1px;
+    width:23px;height:23px;border-radius:50%;
+    background:var(--agent);color:#fff;
+    font-size:12.5px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  blockquote{
+    margin:16px 0;padding:12px 16px;
+    border-left:3px solid #d0d5dc;
+    background:var(--bg-soft);
+    color:var(--ink-2);font-size:14.5px;
+  }
+  blockquote p:last-child{margin-bottom:0;}
+
+  hr{border:none;border-top:1px solid var(--line);margin:40px 0;}
+
+  footer{
+    margin-top:56px;padding-top:22px;
+    border-top:3px solid var(--ink);
+    font-size:13px;color:var(--ink-3);line-height:1.8;
+  }
+  .backtop{
+    position:fixed;right:14px;bottom:18px;
+    background:rgba(31,35,40,.82);color:#fff;
+    font-size:12px;padding:8px 12px;border-radius:20px;
+    text-decoration:none;backdrop-filter:blur(4px);
+    z-index:50;
+  }
+  @media(min-width:700px){
+    body{font-size:16.5px;}
+    header.cover h1{font-size:32px;}
+    h2.chap{font-size:23px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="cover">
+  <div class="kicker">DSS 平台 · 内部培训材料</div>
+  <h1><span class="hl">智能体与 Skill 构建教程</span></h1>
+</header>
+
+<nav class="index" id="index">
+  <h2>速查索引</h2>
+  <ol>
+    <li><a href="#ch1">从典型场景看 AI 能接手什么</a> <span class="q">— 引子</span></li>
+    <li><a href="#ch2">弄清 Agent、Skill、MCP 的定义</a> <span class="q">— 五个概念 + 它们怎么配合</span></li>
+    <li><a href="#ch3">判断手上的工作适不适合用 AI</a> <span class="q">— 六个场景 + 五类不该交给 AI 的活</span></li>
+    <li><a href="#ch4">创建一个智能体</a> <span class="q">— 五步实操 + 中台取数怎么确认</span></li>
+    <li><a href="#ch5">编写一个 Skill</a> <span class="q">— 六段结构 + 完整示例</span></li>
+    <li><a href="#ch6">让输出符合要求</a> <span class="q">— 提示词五段骨架 + 六种手法</span></li>
+    <li><a href="#ch7">让它持续可用</a> <span class="q">— 评测集 + 归类改层</span></li>
+    <li><a href="#shotlist">需要补哪些配图</a> <span class="q">— 配图总清单</span></li>
+  </ol>
+</nav>
+
+<!-- ============================ 第 1 章 ============================ -->
+<h2 class="chap" id="ch1"><span class="num">第 1 章</span><br>设备异常初判：典型场景与任务拆解</h2>
+
+<p>本章以一个设备异常初判任务为例，拆解这类工作中哪些步骤可以交给 AI、需要补齐哪些配置。</p>
+
+<p><strong>14:20</strong>，扩散区某台炉管设备的颗粒监控连续两点超出控制线。设备工程师张工要在下班前出一份初步分析。</p>
+
+<p>他现在要做的事：</p>
+
+<ol class="numlist">
+  <li>打开 FDC，导出这台机过去 72 小时的参数趋势</li>
+  <li>打开 MES，查这批片子的 lot 记录、前后批次</li>
+  <li>对照同型号其他机台，看有没有类似波动</li>
+  <li>翻上一次同类问题的异常分析报告，看当时怎么处理的</li>
+  <li>把这些拼成一段文字，发给工艺和主管</li>
+  <li>主管问「跟上次那次是不是同一个原因」，他再回去翻记录</li>
+</ol>
+
+<p><strong>六步中有四步是取数与格式整理，只有第五步的判断需要工程师本人完成。</strong></p>
+
+<p>可以由 AI 接手的是前四步：<em>把「找数据 + 拼格式」压缩到一分钟以内</em>，判断仍由工程师完成。</p>
+
+<p>要完成这项工作，智能体需要具备以下五项配置：</p>
+
+<figure class="visual">
+  <div class="visual-title">图 1-1｜同一句提问，落地时需要补齐的五项配置 <span class="swipe-hint">← 手机可左右滑动 →</span></div>
+  <div class="diagram-scroll">
+  <svg class="diagram" viewBox="0 0 1000 560" role="img" aria-labelledby="caseTitle caseDesc">
+    <title id="caseTitle">设备异常初判场景中的五项配置</title>
+    <desc id="caseDesc">张工用一句话提出异常初判需求，智能体需要身份定位、执行流程、取数通道、输出格式和兜底规则五项配置，才能交付一份可用的初判。</desc>
+    <defs>
+      <filter id="shadow-case" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#24324a" flood-opacity=".11"/>
+      </filter>
+      <marker id="arrow-case" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0L10 5L0 10z" fill="#8491a3"/>
+      </marker>
+    </defs>
+    <rect width="1000" height="560" fill="#fbfcfe"/>
+
+    <!-- 提问 -->
+    <rect x="24" y="162" width="212" height="168" rx="18" fill="#fff" stroke="#8b98a8" stroke-width="2" filter="url(#shadow-case)"/>
+    <circle cx="58" cy="195" r="16" fill="#5f6368"/>
+    <path d="M50 195h16M58 187v16" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="84" y="201" font-size="17" font-weight="700" fill="#3c4043">张工的提问</text>
+    <path d="M46 224h168M46 244h168M46 264h126" stroke="#c9d0d8" stroke-width="2" stroke-linecap="round"/>
+    <text x="46" y="296" font-size="12.5" font-weight="600" fill="#5f6368">「炉管 A 颗粒连续两点超标，</text>
+    <text x="46" y="315" font-size="12.5" font-weight="600" fill="#5f6368">帮我出个初判。」</text>
+    <rect x="46" y="298" width="150" height="4" rx="2" fill="#fff"/>
+
+    <!-- 入口箭头 -->
+    <path d="M240 246H284" stroke="#8491a3" stroke-width="3" marker-end="url(#arrow-case)"/>
+    <text x="262" y="231" text-anchor="middle" font-size="12" fill="#6b7280">一句话</text>
+
+    <!-- Agent 岗位卡 -->
+    <rect x="294" y="36" width="404" height="478" rx="22" fill="#fff" stroke="#1a73e8" stroke-width="2.5" filter="url(#shadow-case)"/>
+    <rect x="294" y="36" width="404" height="104" rx="22" fill="#e8f0fe"/>
+    <path d="M294 118h404" stroke="#c5d9f8"/>
+    <rect x="318" y="56" width="58" height="30" rx="15" fill="#1a73e8"/>
+    <text x="347" y="77" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Agent</text>
+    <text x="390" y="78" font-size="23" font-weight="700" fill="#174ea6">设备异常初判助手</text>
+    <text x="318" y="106" font-size="13.5" fill="#355579">不是通用问答，只在这个岗位职责内工作</text>
+
+    <!-- 五项配置 -->
+    <g>
+      <rect x="314" y="132" width="364" height="66" rx="11" fill="#fef7e0" stroke="#e6c86e"/>
+      <circle cx="339" cy="165" r="15" fill="#b06000"/><text x="339" y="171" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">1</text>
+      <text x="364" y="158" font-size="16" font-weight="700" fill="#8a5300">身份定位</text>
+      <text x="364" y="181" font-size="13" fill="#735c32">只处理设备参数异常，不碰配方与放行</text>
+      <rect x="597" y="143" width="66" height="23" rx="11" fill="#fff"/><text x="630" y="159" text-anchor="middle" font-size="11.5" font-weight="600" fill="#8a5300">提示词</text>
+
+      <rect x="314" y="206" width="364" height="66" rx="11" fill="#fef7e0" stroke="#e6c86e"/>
+      <circle cx="339" cy="239" r="15" fill="#b06000"/><text x="339" y="245" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">2</text>
+      <text x="364" y="232" font-size="16" font-weight="700" fill="#8a5300">执行流程</text>
+      <text x="364" y="255" font-size="13" fill="#735c32">先查趋势，再查批次，最后做横向对比</text>
+      <rect x="597" y="217" width="66" height="23" rx="11" fill="#fff"/><text x="630" y="233" text-anchor="middle" font-size="11.5" font-weight="600" fill="#8a5300">提示词</text>
+
+      <rect x="314" y="280" width="364" height="66" rx="11" fill="#f3e8fd" stroke="#caa6e2"/>
+      <circle cx="339" cy="313" r="15" fill="#7b1fa2"/><text x="339" y="319" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">3</text>
+      <text x="364" y="306" font-size="16" font-weight="700" fill="#6d1b9a">取数通道</text>
+      <text x="364" y="329" font-size="13" fill="#684678">从 dataCube 只读取数，不直连生产系统</text>
+      <rect x="597" y="291" width="66" height="23" rx="11" fill="#fff"/><text x="630" y="307" text-anchor="middle" font-size="11.5" font-weight="600" fill="#6d1b9a">MCP</text>
+
+      <rect x="314" y="354" width="364" height="66" rx="11" fill="#e6f4ea" stroke="#9ed0ae"/>
+      <circle cx="339" cy="387" r="15" fill="#188038"/><text x="339" y="393" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">4</text>
+      <text x="364" y="380" font-size="16" font-weight="700" fill="#137333">输出格式</text>
+      <text x="364" y="403" font-size="13" fill="#3f684c">统一成五段式初判，能直接进入流转</text>
+      <rect x="597" y="365" width="66" height="23" rx="11" fill="#fff"/><text x="630" y="381" text-anchor="middle" font-size="11.5" font-weight="600" fill="#137333">Skill</text>
+
+      <rect x="314" y="428" width="364" height="66" rx="11" fill="#fce8e6" stroke="#e8a19c"/>
+      <circle cx="339" cy="461" r="15" fill="#c5221f"/><text x="339" y="467" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">5</text>
+      <text x="364" y="454" font-size="16" font-weight="700" fill="#a52714">兜底规则</text>
+      <text x="364" y="477" font-size="13" fill="#7e4641">查不到就写「未接通」，不能编一个数</text>
+      <rect x="597" y="439" width="66" height="23" rx="11" fill="#fff"/><text x="630" y="455" text-anchor="middle" font-size="11.5" font-weight="600" fill="#a52714">模型+提示词</text>
+    </g>
+
+    <!-- 输出 -->
+    <path d="M706 274H738" stroke="#8491a3" stroke-width="3" marker-end="url(#arrow-case)"/>
+    <rect x="746" y="150" width="228" height="250" rx="18" fill="#fff" stroke="#34a853" stroke-width="2" filter="url(#shadow-case)"/>
+    <rect x="746" y="150" width="228" height="52" rx="18" fill="#e6f4ea"/>
+    <path d="M746 186h228" stroke="#bfe0c9"/>
+    <text x="770" y="182" font-size="18" font-weight="700" fill="#137333">可交付的初判</text>
+    <g font-size="12.5" fill="#3f684c">
+      <text x="770" y="232">1　现象：参数、幅度、点数</text>
+      <text x="770" y="263">2　数据核实：来源与更新时间</text>
+      <text x="770" y="294">3　候选原因：最多 3 条含依据</text>
+      <text x="770" y="325">4　建议动作：谁、何时、做什么</text>
+      <text x="770" y="356">5　待确认：列出不知道的部分</text>
+    </g>
+    <rect x="770" y="374" width="174" height="2" fill="#e2ece5"/>
+
+    <text x="500" y="542" text-anchor="middle" font-size="14" font-weight="600" fill="#526174">这五项不是「知识」，而是五个可以逐项检查的配置。</text>
+  </svg>
+  </div>
+  <figcaption>左边是一句话需求，右边是能直接流转的初判。中间的差别不在模型强不强，而在这五项有没有补全。</figcaption>
+</figure>
+
+<p>这五项配置，正好对应第 2 章的五个概念。<strong>看完第 2 章，你回头再看这个场景，会清楚地知道每一项该由谁来补。</strong></p>
+
+<!-- ============================ 第 2 章 ============================ -->
+<h2 class="chap" id="ch2"><span class="num">第 2 章</span><br>五个概念，和它们怎么配合</h2>
+
+<h3>2.1 五概念关系图</h3>
+
+<figure class="visual">
+  <div class="visual-title">图 2-1｜五个概念不是并列关系，而是组成一个「岗位」 <span class="swipe-hint">← 手机可左右滑动 →</span></div>
+  <div class="diagram-scroll">
+  <svg class="diagram" viewBox="0 0 960 650" role="img" aria-labelledby="conceptTitle conceptDesc">
+    <title id="conceptTitle">Agent、Skill、系统提示词、大语言模型与 MCP 的关系图</title>
+    <desc id="conceptDesc">提示词提供规矩，大语言模型提供思考能力，Skill 提供标准动作，三者组成 Agent。Agent 通过 MCP 读取数据中台。</desc>
+    <defs>
+      <marker id="arrow-concept" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#8491a3"/>
+      </marker>
+      <filter id="shadow-concept" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#24324a" flood-opacity=".12"/>
+      </filter>
+      <linearGradient id="agentGradient" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#e8f0fe"/><stop offset="1" stop-color="#d5e5ff"/>
+      </linearGradient>
+    </defs>
+    <rect width="960" height="650" fill="#fbfcfe"/>
+    <circle cx="850" cy="70" r="100" fill="#eef4ff" opacity=".75"/>
+    <circle cx="80" cy="560" r="120" fill="#f2f8f4" opacity=".8"/>
+
+    <!-- 中央岗位 -->
+    <rect x="270" y="48" width="420" height="142" rx="22" fill="url(#agentGradient)" stroke="#1a73e8" stroke-width="2.5" filter="url(#shadow-concept)"/>
+    <circle cx="318" cy="91" r="22" fill="#1a73e8"/>
+    <path d="M307 94c2-10 20-10 22 0M313 83a5 5 0 1 0 10 0a5 5 0 1 0-10 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+    <text x="354" y="88" font-size="26" font-weight="700" fill="#174ea6">智能体 Agent</text>
+    <text x="354" y="116" font-size="16" fill="#355579">一个有职责、有权限、有工具的「岗位」</text>
+    <g font-size="14" font-weight="600" text-anchor="middle">
+      <rect x="315" y="140" width="94" height="30" rx="15" fill="#fff"/><text x="362" y="160" fill="#1a73e8">职责范围</text>
+      <rect x="433" y="140" width="94" height="30" rx="15" fill="#fff"/><text x="480" y="160" fill="#1a73e8">数据权限</text>
+      <rect x="551" y="140" width="94" height="30" rx="15" fill="#fff"/><text x="598" y="160" fill="#1a73e8">工具与技能</text>
+    </g>
+    <text x="480" y="30" text-anchor="middle" font-size="14" font-weight="600" fill="#6b7280" letter-spacing="2">你在 DSS 上创建的对话对象</text>
+
+    <!-- 三个组成 -->
+    <path d="M175 265 C175 220 260 220 330 190" fill="none" stroke="#d09628" stroke-width="2.5" marker-end="url(#arrow-concept)"/>
+    <path d="M480 265 L480 198" fill="none" stroke="#c5221f" stroke-width="2.5" marker-end="url(#arrow-concept)"/>
+    <path d="M785 265 C785 220 700 220 630 190" fill="none" stroke="#188038" stroke-width="2.5" marker-end="url(#arrow-concept)"/>
+    <g font-size="14" font-weight="600">
+      <rect x="205" y="214" width="72" height="26" rx="13" fill="#fff7e2"/><text x="241" y="232" text-anchor="middle" fill="#9a6200">立规矩</text>
+      <rect x="493" y="214" width="72" height="26" rx="13" fill="#fdeeed"/><text x="529" y="232" text-anchor="middle" fill="#b3261e">当大脑</text>
+      <rect x="681" y="214" width="72" height="26" rx="13" fill="#eaf6ed"/><text x="717" y="232" text-anchor="middle" fill="#137333">教手艺</text>
+    </g>
+
+    <!-- 提示词 -->
+    <rect x="45" y="265" width="260" height="126" rx="18" fill="#fef7e0" stroke="#d09628" stroke-width="2"/>
+    <path d="M73 290h32v42H73z M80 300h18M80 309h18M80 318h12" fill="none" stroke="#b06000" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="121" y="302" font-size="21" font-weight="700" fill="#8a5300">系统提示词</text>
+    <text x="121" y="328" font-size="15" fill="#735c32">岗位说明书 + OI</text>
+    <text x="175" y="365" text-anchor="middle" font-size="14" fill="#735c32">每一次对话都生效的规矩</text>
+
+    <!-- LLM -->
+    <rect x="350" y="265" width="260" height="126" rx="18" fill="#fce8e6" stroke="#d34b43" stroke-width="2"/>
+    <path d="M387 293c-13 0-18 16-9 23-7 12 5 24 16 19 8 11 25 4 23-8 13-2 14-20 3-24 1-13-17-19-24-9-3-1-6-1-9-1z" fill="none" stroke="#c5221f" stroke-width="2.3"/>
+    <text x="432" y="302" font-size="21" font-weight="700" fill="#a52714">大语言模型</text>
+    <text x="432" y="328" font-size="15" fill="#7e4641">理解与生成语言的大脑</text>
+    <text x="480" y="365" text-anchor="middle" font-size="14" fill="#7e4641">知识广，但不自带厂内知识</text>
+
+    <!-- Skill -->
+    <rect x="655" y="265" width="260" height="126" rx="18" fill="#e6f4ea" stroke="#34a853" stroke-width="2"/>
+    <path d="M680 288h36v46h-36z M687 298h22M687 307h22M687 316h15" fill="#fff" stroke="#188038" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M687 325l5 5 10-11" fill="none" stroke="#188038" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="732" y="302" font-size="21" font-weight="700" fill="#137333">Skill 技能</text>
+    <text x="732" y="328" font-size="15" fill="#3f684c">可复用的 SOP 卡</text>
+    <text x="785" y="365" text-anchor="middle" font-size="14" fill="#3f684c">把一件固定的事做透</text>
+
+    <!-- MCP -->
+    <path d="M480 391 L480 431" fill="none" stroke="#7b1fa2" stroke-width="2.8" marker-end="url(#arrow-concept)"/>
+    <rect x="350" y="440" width="260" height="82" rx="18" fill="#f3e8fd" stroke="#9334e6" stroke-width="2"/>
+    <circle cx="390" cy="481" r="19" fill="#9334e6"/>
+    <path d="M380 481h20M390 471v20" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="425" y="476" font-size="22" font-weight="700" fill="#6d1b9a">MCP 取数通道</text>
+    <text x="425" y="501" font-size="14" fill="#684678">统一接口，不是数据本身</text>
+    <rect x="620" y="457" width="128" height="46" rx="12" fill="#fff" stroke="#d9c7e5"/>
+    <text x="684" y="476" text-anchor="middle" font-size="13" fill="#684678">只负责「能不能取到」</text>
+    <text x="684" y="494" text-anchor="middle" font-size="13" fill="#684678">不负责「怎么解读」</text>
+
+    <!-- 数据中台 -->
+    <path d="M480 522 L480 552" fill="none" stroke="#7b1fa2" stroke-width="2.8" marker-end="url(#arrow-concept)"/>
+    <rect x="245" y="562" width="470" height="62" rx="16" fill="#eef1f4" stroke="#697586" stroke-width="2"/>
+    <ellipse cx="283" cy="581" rx="18" ry="7" fill="none" stroke="#5f6368" stroke-width="2"/>
+    <path d="M265 581v22c0 4 8 7 18 7s18-3 18-7v-22M265 592c0 4 8 7 18 7s18-3 18-7" fill="none" stroke="#5f6368" stroke-width="2"/>
+    <text x="322" y="589" font-size="20" font-weight="700" fill="#3c4043">dataCube / datalake 数据中台</text>
+    <text x="322" y="612" font-size="14" fill="#5f6368">AI 能读到的，只有中台上已经整理好的数据</text>
+  </svg>
+  </div>
+  <figcaption>读法：上面是「岗位」，中间三样分别给它规矩、脑子和手艺；需要真实数据时，向下走 MCP，到中台取数。</figcaption>
+</figure>
+
+<div class="keyline">Agent 是「人」，Skill 是「他会的那几张卡」，<br>提示词是「他的岗位说明书」，LLM 是「他的脑子」，<br>MCP 是「他能打开的门」。</div>
+
+<h3>2.2 大语言模型 LLM</h3>
+
+<div class="card c-llm">
+  <span class="tag">底座 · 脑子</span>
+  <h3>大语言模型</h3>
+  <p class="oneline"><b>一句话定义：</b>一个读完了海量公开资料、能理解和生成自然语言的模型。它本身不自带任何一家工厂的内部知识。</p>
+
+  <div class="analogy">
+    想象一位刚入职的工程师。名校毕业，理论基础极扎实，你问他「什么是 Cpk」「OOC 和 OOS 有什么区别」，他答得比很多老员工都清楚。<br><br>
+    但他有三个特点必须记住：<br>
+    <strong>1. 没进过我们厂的洁净室。</strong>不懂机台编号规则、不懂 Recipe 变更流程、不知道上个月那次良率事件。<br>
+    <strong>2. 不知道就会编。</strong>问他「A 机台昨天的腔体压力是多少」，他不会说「我不知道」，而是给你一个看起来非常合理的数字。这在工程上是最危险的行为。<br>
+    <strong>3. 每次对话都是「失忆」的。</strong>除非你把背景写给它，否则它不记得任何东西。
+  </div>
+
+  <p><b>它在 DSS 上对应什么：</b>创建智能体时可选的那些模型。你不需要理解它们的差别，只需知道一件事——<em>换模型解决不了「它不知道我们厂数据」的问题</em>，那是 MCP 和提示词要解决的。</p>
+
+  <div class="fail">
+    <div class="h">⚠ 什么时候它会失效</div>
+    <ul>
+      <li><b>你以为：</b>查实时生产数据 → <b>实际：</b>不能，除非 MCP 接通了对应数据集</li>
+      <li><b>你以为：</b>记住我们厂的内部规范 → <b>实际：</b>不能，除非写进提示词或让它检索文档库</li>
+      <li><b>你以为：</b>算精确的良率百分比 → <b>实际：</b>不可靠，数字计算应交给工具，别靠它心算</li>
+      <li><b>你以为：</b>保证每次回答一致 → <b>实际：</b>不能，同样问法可能给不同措辞，要靠固定格式约束</li>
+    </ul>
+  </div>
+</div>
+
+<div class="note">
+  <div class="h">一句话记住</div>
+  <p>把 LLM 当成「一个非常聪明但完全不了解我们厂、且不会承认自己不知道的实习生」。对待它的方式也一样：<strong>给资料、给规矩、给检查</strong>。</p>
+</div>
+
+<h3>2.3 系统提示词</h3>
+
+<div class="card c-prompt">
+  <span class="tag">能力 · 规矩</span>
+  <h3>系统提示词（System Prompt）</h3>
+  <p class="oneline"><b>一句话定义：</b>你在创建智能体时写的那段「开场设定」，会在<strong>每一次</strong>对话开始前自动交给模型，模型把它当成最高优先级的指令来遵守。</p>
+
+  <div class="analogy">
+    这是新员工上岗前必须读完、并且每句话都要照做的那份文件。它包含三样东西：<br><br>
+    <strong>岗位职责说明书</strong>：你是谁、负责什么、不负责什么<br>
+    <strong>作业指导书（OI）</strong>：遇到 A 情况按什么步骤做，遇到 B 情况按什么步骤做<br>
+    <strong>输出规范</strong>：报告写成什么格式、表格几列、结论放前面还是后面<br><br>
+    区别在于：真人读 OI 会有自己的理解、偶尔偷个懒；<em>模型是真的会逐句照做</em>——所以写错了它也会认真照错执行。
+  </div>
+
+  <p><b>它在 DSS 上对应什么：</b>创建智能体时的「角色设定 / 人设 / 指令」那个输入框。</p>
+
+  <h4>三个关键特性（决定了你怎么写它）</h4>
+  <p><strong>1. 每轮都生效。</strong>不是开场白，是持续约束。所以写得越长，每一轮对话的负担越重。<br>
+  <strong>2. 优先级最高。</strong>用户后来的要求通常不能推翻它的核心约束。这是它的价值，也是它的风险（写死了就转不动）。<br>
+  <strong>3. 不写就不管。</strong>你没写「不确定时要说不知道」，它就一定会编。</p>
+
+  <div class="fail">
+    <div class="h">⚠ 什么时候它会失效</div>
+    <ul>
+      <li><b>写了三页，模型反而忽略后半段</b> → 太长。核心约束被稀释，模型的注意力有限</li>
+      <li><b>说了「要专业」，输出还是很水</b> → 「专业」不是指令，是形容词。要写「结论用一句话，后面跟三条依据」</li>
+      <li><b>让它别编数据，它还是编</b> → 只说了「不要编」，没说「没有数据时输出什么」。<b>要给它一条可执行的后路</b></li>
+    </ul>
+  </div>
+</div>
+
+<h3>2.4 智能体 Agent</h3>
+
+<div class="card c-agent">
+  <span class="tag">岗位 · 谁来干</span>
+  <h3>智能体（Agent）</h3>
+  <p class="oneline"><b>一句话定义：</b>智能体 = 大语言模型 + 系统提示词 + 可调用的工具（MCP）+ 可调用的技能（Skill），打包成一个有明确职责范围的「岗位」。</p>
+
+  <div class="analogy">
+    一个智能体不是「一个软件功能」，而是<strong>一个岗位编制</strong>。<br><br>
+    建一个「设备异常分析助手」，等于在组织里设了一个岗：<br>
+    <strong>职责</strong>：接到异常现象，按流程查数据，出初判结论<br>
+    <strong>权限</strong>：能读中台上的相关数据集，不能改任何参数<br>
+    <strong>工具箱</strong>：能打开的那几扇门（MCP 连接）<br>
+    <strong>会的手艺</strong>：几张 SOP 卡（Skill）<br>
+    <strong>汇报对象</strong>：你。它出初稿，你签字<br><br>
+    设岗位的第一原则同样适用：<em>职责越清楚，这个人越好用；什么都管，等于什么都管不好。</em>
+  </div>
+
+  <p><b>它在 DSS 上对应什么：</b>平台上「创建智能体」产出的那个可对话对象。它有名字、有角色设定、挂了哪些工具、能用哪些 Skill。</p>
+</div>
+
+<h3>2.5 Skill</h3>
+
+<div class="card c-skill">
+  <span class="tag">能力 · 怎么干</span>
+  <h3>Skill 技能</h3>
+  <p class="oneline"><b>一句话定义：</b>把「一件你已经会做、而且做法固定」的事，写成一份可被智能体反复调用的说明书——包含什么时候用它、需要什么输入、按什么步骤做、输出成什么样。</p>
+
+  <div class="analogy">
+    这就是 <strong>SOP 卡 / OI（作业指导书）</strong>。<br><br>
+    老师傅调机有手感，但 SOP 的作用是让任何一个合格的人照着做都能做出一样的结果。Skill 就是把「老师傅的那一套」从人脑里搬出来，变成智能体也能照着执行的标准动作。<br><br>
+    两者唯一的区别：SOP 是给人看的，Skill 是给模型看的，所以<em>必须写得更「死」一些</em>——不能有「视情况而定」，要给出具体判断条件。
+  </div>
+
+  <h4>Skill 和 Agent 的区别（最易混淆的一点）</h4>
+  <div class="tw">
+    <table>
+      <tr><th></th><th>智能体 Agent</th><th>技能 Skill</th></tr>
+      <tr><td><b>是什么</b></td><td>一个岗位</td><td>一项手艺 / 一张卡</td></tr>
+      <tr><td><b>谁用</b></td><td>人直接对话</td><td>被智能体调用</td></tr>
+      <tr><td><b>范围</b></td><td>宽：能处理一类问题</td><td>窄：只做一件事，但要做透</td></tr>
+      <tr><td><b>类比</b></td><td>「设备异常分析工程师」这个岗</td><td>「FDC 趋势判读」这张 SOP 卡</td></tr>
+      <tr><td><b>数量关系</b></td><td>一个 Agent 可挂多个 Skill</td><td>一个 Skill 可被多个 Agent 复用</td></tr>
+    </table>
+  </div>
+
+  <div class="fail">
+    <div class="h">⚠ 什么时候它会失效</div>
+    <ul>
+      <li><b>智能体老是不调用这个 Skill</b> → 「什么时候用」那段写得太模糊，模型判断不出该用</li>
+      <li><b>调用了但输出乱七八糟</b> → 步骤写成了愿望（「分析一下数据」），没给可执行动作</li>
+      <li><b>同样输入两次输出差异很大</b> → 没规定输出格式。<b>格式是稳定性的锚</b></li>
+    </ul>
+  </div>
+</div>
+
+<h3>2.6 MCP</h3>
+
+<div class="card c-mcp">
+  <span class="tag">底座 · 取数通道</span>
+  <h3>MCP</h3>
+  <p class="oneline"><b>一句话定义：</b>MCP（Model Context Protocol）是一套统一协议，让 AI 能按标准方式连接外部系统和数据源，而不需要为每个系统单独开发一套对接。</p>
+
+  <div class="analogy">
+    厂里的人都懂为什么要有 <strong>SECS/GEM</strong>：如果每台设备、每个厂商都用自己一套私有协议跟主机通讯，那每接一台新机台就得重写一次接口，成本高到不可行。SECS/GEM 把「设备和主机怎么说话」标准化了，于是接一台新设备变成配参数，而不是写代码。<br><br>
+    MCP 在 AI 这边干的是同一件事——<strong>AI 怎么跟数据源说话</strong>。所以你在平台上看到「MCP 工具」是一个列表，勾选就行，因为标准化的工作已经做完了。
+  </div>
+
+  <div class="note warn">
+    <div class="h">但必须多记一层：AI 进不了洁净室</div>
+    <p>厂里规定 <strong>AI 平台不能直读生产数据</strong>，怕影响生产系统稳定性。所以 MCP 连通的不是 MES / FDC / EDA 本身，而是数据中台——<strong>dataCube</strong> 和 <strong>datalake</strong>。在平台上它们是同一类入口，只是数据集分类不同，合在一起看就行。</p>
+    <p>打个比方：<em>新人不许进洁净室，只能看中台的看板。</em> 看板上有的是整理好的、经过授权的数据；看板上没有的，就是查不到。</p>
+    <p><b>不了解这一层，建完后常遇到「想查的数据查不到」</b>，容易误判为平台不可用。实际原因是数据尚未接入中台，不是平台故障。第 4 章有一张表用于确认这件事。</p>
+  </div>
+
+  <figure class="visual">
+    <div class="visual-title">图 2-2｜数据怎么走：只能绕中台，不能直连生产系统 <span class="swipe-hint">← 手机可左右滑动 →</span></div>
+    <div class="diagram-scroll">
+    <svg class="diagram" viewBox="0 0 1000 570" role="img" aria-labelledby="mcpTitle mcpDesc">
+      <title id="mcpTitle">AI 通过数据中台读取生产数据的边界图</title>
+      <desc id="mcpDesc">生产系统的数据经过受控同步进入 dataCube 或 datalake，Agent 再通过 MCP 只读取数。AI 平台到生产系统的直连路径被禁止。</desc>
+      <defs>
+        <marker id="arrow-mcp-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0 0L10 5L0 10z" fill="#188038"/>
+        </marker>
+        <marker id="arrow-mcp-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0 0L10 5L0 10z" fill="#7b1fa2"/>
+        </marker>
+        <filter id="shadow-mcp" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#24324a" flood-opacity=".1"/>
+        </filter>
+      </defs>
+      <rect width="1000" height="570" fill="#fbfcfe"/>
+
+      <!-- 三区 -->
+      <rect x="35" y="70" width="255" height="310" rx="22" fill="#fff6f5" stroke="#e5b3ae" stroke-width="2" stroke-dasharray="7 6"/>
+      <rect x="355" y="70" width="290" height="310" rx="22" fill="#f3f6f9" stroke="#aeb8c4" stroke-width="2"/>
+      <rect x="710" y="70" width="255" height="310" rx="22" fill="#f5effb" stroke="#c8a9dc" stroke-width="2"/>
+      <g font-size="14" font-weight="700" letter-spacing="1">
+        <rect x="63" y="48" width="200" height="34" rx="17" fill="#fdecea"/><text x="163" y="70" text-anchor="middle" fill="#a52714">生产系统 · 受保护区</text>
+        <rect x="390" y="48" width="220" height="34" rx="17" fill="#e9edf2"/><text x="500" y="70" text-anchor="middle" fill="#465361">数据中台 · 唯一入口</text>
+        <rect x="745" y="48" width="185" height="34" rx="17" fill="#f3e8fd"/><text x="837" y="70" text-anchor="middle" fill="#6d1b9a">DSS · AI 平台</text>
+      </g>
+
+      <!-- 生产系统图标 -->
+      <g filter="url(#shadow-mcp)">
+        <rect x="75" y="120" width="175" height="58" rx="12" fill="#fff" stroke="#d7a19c"/>
+        <rect x="75" y="194" width="175" height="58" rx="12" fill="#fff" stroke="#d7a19c"/>
+        <rect x="75" y="268" width="175" height="58" rx="12" fill="#fff" stroke="#d7a19c"/>
+      </g>
+      <g font-size="20" font-weight="700" fill="#763c36">
+        <text x="105" y="156">MES</text><text x="105" y="230">FDC</text><text x="105" y="304">EDA</text>
+      </g>
+      <g font-size="13" fill="#8a6661">
+        <text x="164" y="155">批次与工艺路线</text><text x="164" y="229">设备参数趋势</text><text x="164" y="303">量测与分析数据</text>
+      </g>
+      <g fill="#c5221f">
+        <circle cx="91" cy="149" r="5"/><circle cx="91" cy="223" r="5"/><circle cx="91" cy="297" r="5"/>
+      </g>
+
+      <!-- 中台数据库 -->
+      <ellipse cx="500" cy="146" rx="92" ry="28" fill="#dfe6ed" stroke="#65758b" stroke-width="2.5"/>
+      <path d="M408 146v128c0 16 41 29 92 29s92-13 92-29V146" fill="#e9eef3" stroke="#65758b" stroke-width="2.5"/>
+      <path d="M408 189c0 16 41 29 92 29s92-13 92-29M408 232c0 16 41 29 92 29s92-13 92-29" fill="none" stroke="#91a0b0" stroke-width="2"/>
+      <text x="500" y="181" text-anchor="middle" font-size="22" font-weight="700" fill="#3e4c5d">dataCube</text>
+      <text x="500" y="221" text-anchor="middle" font-size="22" font-weight="700" fill="#3e4c5d">datalake</text>
+      <text x="500" y="264" text-anchor="middle" font-size="14" fill="#5f6c7b">整理 · 授权 · 批量同步</text>
+      <rect x="413" y="320" width="174" height="34" rx="17" fill="#fff"/>
+      <text x="500" y="342" text-anchor="middle" font-size="14" font-weight="600" fill="#5f6368">看板上有的，才能查到</text>
+
+      <!-- AI 与 MCP -->
+      <rect x="755" y="122" width="165" height="104" rx="18" fill="#fff" stroke="#9334e6" stroke-width="2" filter="url(#shadow-mcp)"/>
+      <circle cx="792" cy="157" r="18" fill="#9334e6"/>
+      <path d="M784 157h16M792 149v16" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="820" y="157" font-size="22" font-weight="700" fill="#6d1b9a">MCP</text>
+      <text x="837" y="190" text-anchor="middle" font-size="14" fill="#684678">统一取数接口</text>
+      <text x="837" y="211" text-anchor="middle" font-size="13" fill="#684678">勾选数据集 + 只读权限</text>
+      <rect x="755" y="252" width="165" height="74" rx="16" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2"/>
+      <text x="837" y="283" text-anchor="middle" font-size="20" font-weight="700" fill="#174ea6">智能体 Agent</text>
+      <text x="837" y="308" text-anchor="middle" font-size="13" fill="#355579">取数 → 解读 → 交初稿</text>
+
+      <!-- 合法路径 -->
+      <path d="M290 223H345" stroke="#188038" stroke-width="4" marker-end="url(#arrow-mcp-green)"/>
+      <rect x="282" y="179" width="74" height="30" rx="15" fill="#e6f4ea"/>
+      <text x="319" y="199" text-anchor="middle" font-size="12.5" font-weight="600" fill="#137333">受控同步</text>
+      <path d="M645 174H745" stroke="#7b1fa2" stroke-width="4" marker-end="url(#arrow-mcp-purple)"/>
+      <rect x="650" y="128" width="90" height="30" rx="15" fill="#f3e8fd"/>
+      <text x="695" y="148" text-anchor="middle" font-size="12.5" font-weight="600" fill="#6d1b9a">MCP 只读</text>
+      <path d="M837 226V244" stroke="#7b1fa2" stroke-width="3" marker-end="url(#arrow-mcp-purple)"/>
+
+      <!-- 禁止直连 -->
+      <path d="M250 350C430 465 650 455 755 340" fill="none" stroke="#c5221f" stroke-width="3" stroke-dasharray="9 8"/>
+      <circle cx="506" cy="424" r="31" fill="#fff" stroke="#c5221f" stroke-width="4"/>
+      <path d="M485 403l42 42M527 403l-42 42" stroke="#c5221f" stroke-width="5" stroke-linecap="round"/>
+      <rect x="550" y="402" width="185" height="46" rx="12" fill="#fdecea"/>
+      <text x="642" y="421" text-anchor="middle" font-size="14" font-weight="700" fill="#a52714">禁止 AI 直连生产系统</text>
+      <text x="642" y="440" text-anchor="middle" font-size="12.5" fill="#8c4a44">避免影响生产稳定性</text>
+
+      <!-- 三个确认 -->
+      <text x="42" y="500" font-size="15" font-weight="700" fill="#3c4043">取数前必须确认三件事</text>
+      <g font-size="14">
+        <rect x="42" y="516" width="280" height="38" rx="10" fill="#fff" stroke="#d8dde3"/>
+        <circle cx="64" cy="535" r="11" fill="#1a73e8"/><text x="64" y="540" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">1</text>
+        <text x="85" y="540" fill="#3c4043">数据有没有上中台？</text>
+        <rect x="342" y="516" width="280" height="38" rx="10" fill="#fff" stroke="#d8dde3"/>
+        <circle cx="364" cy="535" r="11" fill="#7b1fa2"/><text x="364" y="540" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">2</text>
+        <text x="385" y="540" fill="#3c4043">有没有只读权限？</text>
+        <rect x="642" y="516" width="316" height="38" rx="10" fill="#fff8e1" stroke="#e6c45c"/>
+        <circle cx="664" cy="535" r="11" fill="#b06000"/><text x="664" y="540" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">3</text>
+        <text x="685" y="540" fill="#6b4d12">最后更新时间是几点？</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption>绿色与紫色是唯一合法取数路径。红色虚线代表被禁止的直连；第三个确认最容易漏——中台数据有同步延迟，不等于实时值。</figcaption>
+  </figure>
+
+  <h4>它的边界</h4>
+  <p>MCP 只解决<strong>「能不能连通、能不能取到」</strong>，不解决<strong>「取到的数据对不对、该怎么解读」</strong>。</p>
+
+  <div class="tw">
+    <table>
+      <tr><th>问题</th><th>由谁解决</th></tr>
+      <tr><td>为什么不查实时数据</td><td>MCP 没挂 / 权限没开</td></tr>
+      <tr><td>挂上了还是查不到</td><td>该数据没上中台，或账号权限、数据范围问题</td></tr>
+      <tr><td>查到了但解读错了</td><td>系统提示词 / Skill 的问题</td></tr>
+      <tr><td>查到了但格式不对</td><td>输出格式约束没写</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="keyline">排错顺序不能反：<br>先看门开没开（MCP）→ 再看规矩写没写（提示词）<br>→ 最后看手艺精不精（Skill）</div>
+
+<h3>2.7 五概念对照总表</h3>
+
+<div class="tw">
+  <table>
+    <tr>
+      <th>概念</th><th>一句话</th><th>Fab 类比</th><th>平台上是什么</th><th>出问题的表现</th>
+    </tr>
+    <tr>
+      <td><b>大语言模型</b></td><td>能理解语言的通用大脑</td><td>知识广、不懂厂规、会编造的新人</td><td>创建时选的模型</td><td>回答流畅但内容虚构</td>
+    </tr>
+    <tr>
+      <td><b>系统提示词</b></td><td>每轮都生效的岗位说明书</td><td>职责书 + OI</td><td>角色设定输入框</td><td>格式不对、老是跑题</td>
+    </tr>
+    <tr>
+      <td><b>智能体</b></td><td>有职责权限工具的岗位</td><td>一个岗位编制</td><td>创建出的对话对象</td><td>什么都问它，什么都答不好</td>
+    </tr>
+    <tr>
+      <td><b>技能 Skill</b></td><td>一件固定事项的标准做法</td><td>SOP 卡 / OI</td><td>技能库里的可调用项</td><td>该用时不用，用了不稳</td>
+    </tr>
+    <tr>
+      <td><b>MCP</b></td><td>统一的取数接口标准</td><td>SECS/GEM；且只能取中台看板</td><td>创建时勾选的数据集</td><td>查不到，或答案像编的</td>
+    </tr>
+  </table>
+</div>
+
+<h3>2.8 它们怎么协作：一次完整任务的流水</h3>
+
+<p>概念分开讲都懂，合起来就乱。这一节用张工的场景走一遍。</p>
+
+<figure class="visual">
+  <div class="visual-title">图 2-3｜一次提问背后，谁在什么时候出场 <span class="swipe-hint">← 手机可左右滑动 →</span></div>
+  <div class="diagram-scroll">
+  <svg class="diagram" viewBox="0 0 1000 730" role="img" aria-labelledby="seqTitle seqDesc">
+    <title id="seqTitle">智能体处理设备异常初判的协作时序图</title>
+    <desc id="seqDesc">张工向 Agent 提问，系统提示词载入规矩，Agent 调用 Skill，经 MCP 从数据中台取数，生成报告后交张工复核签字。</desc>
+    <defs>
+      <marker id="arrow-seq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0L10 5L0 10z" fill="#64748b"/>
+      </marker>
+      <marker id="arrow-seq-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0L10 5L0 10z" fill="#188038"/>
+      </marker>
+      <marker id="arrow-seq-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0L10 5L0 10z" fill="#7b1fa2"/>
+      </marker>
+      <filter id="shadow-seq" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#24324a" flood-opacity=".1"/>
+      </filter>
+    </defs>
+    <rect width="1000" height="730" fill="#fbfcfe"/>
+    <text x="34" y="40" font-size="13" fill="#6b7280">时间向下</text>
+    <path d="M55 52v38" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow-seq)"/>
+
+    <!-- 泳道标题 -->
+    <g filter="url(#shadow-seq)" text-anchor="middle">
+      <rect x="20" y="70" width="130" height="64" rx="14" fill="#eef1f4" stroke="#8b98a8"/>
+      <text x="85" y="98" font-size="19" font-weight="700" fill="#3c4043">张工</text><text x="85" y="119" font-size="12.5" fill="#5f6368">提问与签字的人</text>
+      <rect x="174" y="70" width="140" height="64" rx="14" fill="#fef7e0" stroke="#d09628"/>
+      <text x="244" y="98" font-size="18" font-weight="700" fill="#8a5300">系统提示词</text><text x="244" y="119" font-size="12.5" fill="#735c32">每轮都生效</text>
+      <rect x="340" y="70" width="160" height="64" rx="14" fill="#e8f0fe" stroke="#1a73e8"/>
+      <text x="420" y="98" font-size="19" font-weight="700" fill="#174ea6">Agent + LLM</text><text x="420" y="119" font-size="12.5" fill="#355579">岗位 + 大脑</text>
+      <rect x="530" y="70" width="130" height="64" rx="14" fill="#e6f4ea" stroke="#34a853"/>
+      <text x="595" y="98" font-size="19" font-weight="700" fill="#137333">Skill</text><text x="595" y="119" font-size="12.5" fill="#3f684c">SOP 卡</text>
+      <rect x="690" y="70" width="120" height="64" rx="14" fill="#f3e8fd" stroke="#9334e6"/>
+      <text x="750" y="98" font-size="19" font-weight="700" fill="#6d1b9a">MCP</text><text x="750" y="119" font-size="12.5" fill="#684678">取数通道</text>
+      <rect x="840" y="70" width="140" height="64" rx="14" fill="#eef1f4" stroke="#8b98a8"/>
+      <text x="910" y="98" font-size="18" font-weight="700" fill="#3c4043">数据中台</text><text x="910" y="119" font-size="12.5" fill="#5f6368">dataCube / lake</text>
+    </g>
+
+    <!-- 生命线 -->
+    <g stroke="#d4dae2" stroke-width="2" stroke-dasharray="5 7">
+      <path d="M85 134V660"/><path d="M244 134V660"/><path d="M420 134V660"/>
+      <path d="M595 134V660"/><path d="M750 134V660"/><path d="M910 134V660"/>
+    </g>
+    <!-- 提示词持续生效 -->
+    <rect x="232" y="148" width="24" height="445" rx="12" fill="#f3c84b" opacity=".65"/>
+    <text x="215" y="370" transform="rotate(-90 215 370)" text-anchor="middle" font-size="13" font-weight="600" fill="#9a6200">职责 / 流程 / 格式 / 边界持续约束</text>
+
+    <!-- 1 提问 -->
+    <circle cx="85" cy="170" r="15" fill="#5f6368"/><text x="85" y="175" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">1</text>
+    <path d="M102 170H408" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow-seq)"/>
+    <rect x="135" y="143" width="230" height="24" rx="12" fill="#fff"/>
+    <text x="250" y="160" text-anchor="middle" font-size="14" fill="#3c4043">炉管 A 颗粒两点超标，出初判</text>
+
+    <!-- 2 提示词 -->
+    <circle cx="244" cy="220" r="15" fill="#b06000"/><text x="244" y="225" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">2</text>
+    <path d="M260 220H408" stroke="#b06000" stroke-width="2.5" marker-end="url(#arrow-seq)"/>
+    <text x="334" y="207" text-anchor="middle" font-size="14" fill="#8a5300">自动载入岗位规矩</text>
+
+    <!-- 3 调 Skill -->
+    <circle cx="420" cy="277" r="15" fill="#1a73e8"/><text x="420" y="282" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">3</text>
+    <path d="M438 277H583" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow-seq)"/>
+    <text x="510" y="263" text-anchor="middle" font-size="14" fill="#3c4043">调用「异常初判」卡</text>
+
+    <!-- 4 返回步骤 -->
+    <circle cx="595" cy="327" r="15" fill="#188038"/><text x="595" y="332" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">4</text>
+    <path d="M578 327H432" stroke="#188038" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrow-seq-green)"/>
+    <text x="505" y="314" text-anchor="middle" font-size="14" fill="#137333">趋势 → 批次 → 横比</text>
+
+    <!-- 5 MCP -->
+    <circle cx="420" cy="387" r="15" fill="#1a73e8"/><text x="420" y="392" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">5</text>
+    <path d="M438 387H738" stroke="#7b1fa2" stroke-width="2.8" marker-end="url(#arrow-seq-purple)"/>
+    <rect x="505" y="358" width="175" height="25" rx="12" fill="#fff"/>
+    <text x="592" y="376" text-anchor="middle" font-size="14" fill="#6d1b9a">按步骤请求目标数据集</text>
+
+    <!-- 6 中台 -->
+    <circle cx="750" cy="437" r="15" fill="#7b1fa2"/><text x="750" y="442" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">6</text>
+    <path d="M768 437H898" stroke="#7b1fa2" stroke-width="2.8" marker-end="url(#arrow-seq-purple)"/>
+    <text x="833" y="424" text-anchor="middle" font-size="14" fill="#6d1b9a">带权限只读查询</text>
+
+    <!-- 7 返回 -->
+    <path d="M898 487H432" stroke="#188038" stroke-width="2.8" stroke-dasharray="7 5" marker-end="url(#arrow-seq-green)"/>
+    <rect x="560" y="458" width="230" height="26" rx="13" fill="#fff"/>
+    <text x="675" y="477" text-anchor="middle" font-size="14" font-weight="600" fill="#137333">返回数据 + 来源 + 更新时间</text>
+    <circle cx="910" cy="487" r="15" fill="#188038"/><text x="910" y="492" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">7</text>
+
+    <!-- 8 组织报告 -->
+    <rect x="363" y="520" width="114" height="54" rx="12" fill="#e8f0fe" stroke="#1a73e8"/>
+    <text x="420" y="542" text-anchor="middle" font-size="14" font-weight="700" fill="#174ea6">组织五段式初稿</text>
+    <text x="420" y="562" text-anchor="middle" font-size="12" fill="#355579">含依据与待确认项</text>
+
+    <!-- 9 交付 -->
+    <circle cx="420" cy="610" r="15" fill="#1a73e8"/><text x="420" y="615" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">8</text>
+    <path d="M408 610H97" stroke="#64748b" stroke-width="2.8" marker-end="url(#arrow-seq)"/>
+    <rect x="138" y="580" width="220" height="26" rx="13" fill="#fff"/>
+    <text x="248" y="599" text-anchor="middle" font-size="14" fill="#3c4043">初稿 + 数据核实状态</text>
+
+    <!-- 人工签字 -->
+    <rect x="24" y="650" width="310" height="54" rx="14" fill="#fff8e1" stroke="#d5a923" stroke-width="2"/>
+    <path d="M50 685l24-24 8 8-24 24-12 4z" fill="none" stroke="#9a6200" stroke-width="2.3" stroke-linejoin="round"/>
+    <text x="98" y="675" font-size="16" font-weight="700" fill="#7a5200">人工复核、签字，再发出</text>
+    <text x="98" y="695" font-size="12.5" fill="#7a5200">AI 交初稿，最终判断始终由人负责</text>
+    <rect x="690" y="650" width="286" height="54" rx="14" fill="#f3e8fd"/>
+    <text x="833" y="675" text-anchor="middle" font-size="14" font-weight="700" fill="#6d1b9a">数据只走 MCP，不靠模型「猜」</text>
+    <text x="833" y="695" text-anchor="middle" font-size="12.5" fill="#684678">查不到时，必须明确写「未接通」</text>
+  </svg>
+  </div>
+  <figcaption>实线是请求，虚线是返回。黄色竖条表示提示词从头到尾都在；最后的人工签字不是可选步骤。</figcaption>
+</figure>
+
+<p><strong>读这条流水，只要抓住四件事：</strong></p>
+<ol class="numlist">
+  <li><strong>提示词在第一步就进场，而且一直在。</strong>它不是开场白。</li>
+  <li><strong>模型负责「判断该做什么、怎么组织语言」，不负责「数据从哪来」。</strong>数据永远走 MCP。</li>
+  <li><strong>Skill 是「被叫来的」，不是「自动跑的」。</strong>所以 Skill 里必须写清「什么时候用我」。</li>
+  <li><strong>最后一步永远是人。</strong>智能体交初稿，人签字。</li>
+</ol>
+
+<h4>责任分工表</h4>
+<div class="tw">
+  <table>
+    <tr><th>环节</th><th>谁负责</th><th>你能改吗</th></tr>
+    <tr><td>该不该建这个 Agent</td><td>你（业务判断）</td><td>能</td></tr>
+    <tr><td>模型选哪个</td><td>你（一般用默认）</td><td>能，但通常不必</td></tr>
+    <tr><td>它是什么角色、按什么规矩办事</td><td>你（写系统提示词）</td><td><b>能，这是你最重要的工作</b></td></tr>
+    <tr><td>它能碰哪些数据</td><td>你申请 + 管理员授权</td><td>部分</td></tr>
+    <tr><td>它会不会某套标准动作</td><td>你（写 Skill）</td><td>能</td></tr>
+    <tr><td>数据准不准</td><td>源系统 / 中台</td><td>不能，但可要求它标注来源</td></tr>
+    <tr><td>最终结论对不对</td><td><b>你</b></td><td>必须</td></tr>
+  </table>
+</div>
+
+<h3>2.9 三个最常见的混淆</h3>
+
+<p><strong>混淆一：Agent 和 Skill 到底谁管谁？</strong><br>
+Agent 是「设备工程师」这个岗，Skill 是「FDC 趋势判读」这门手艺。一个岗可以会多门手艺；同一门手艺，多个岗都能用。<em>实际工作中建议先写 Skill 再建 Agent</em>——因为手艺想清楚了，岗位职责自然就清楚了。</p>
+
+<p><strong>混淆二：MCP 是不是就是个 API？</strong><br>
+是，但重点不在这。API 是「某个系统自己能怎么被调用」，每家都不一样；MCP 是「所有系统都用同一种方式被调用」。<strong>前者要写代码，后者只要勾选。</strong>这就是为什么它值得单独有个名字。</p>
+
+<p><strong>混淆三：有知识库了，还要系统提示词吗？</strong><br>
+要。知识库是「资料柜」，系统提示词是「这个人该怎么用资料柜」。只给资料不给规矩，它会翻出一堆资料然后给你一段没结论的综述。</p>
+
+<!-- ============================ 第 3 章 ============================ -->
+<h2 class="chap" id="ch3"><span class="num">第 3 章</span><br>六个场景：判断该建 Agent 还是 Skill</h2>
+
+<p>这一章给出六个典型场景的判断依据，以及不该交给 AI 的几类工作。</p>
+
+<h3>3.1 六个场景速查</h3>
+
+<div class="tw">
+  <table>
+    <tr><th>#</th><th>场景</th><th>痛点</th><th>该建什么</th></tr>
+    <tr><td>1</td><td><b>设备报警初步处置</b></td><td>查三个地方、拼一段话，20 分钟</td><td><b>Agent + 2 个 Skill</b></td></tr>
+    <tr><td>2</td><td><b>SPC 控制图 OOC 判读</b></td><td>判读规则多，新人容易漏</td><td><b>Skill 为主</b></td></tr>
+    <tr><td>3</td><td>良率掉点初筛</td><td>数据量大，先要排除明显无关项</td><td>Agent + 1 个 Skill</td></tr>
+    <tr><td>4</td><td>异常分析报告起草</td><td>格式固定，写起来费时</td><td>Skill 为主</td></tr>
+    <tr><td>5</td><td>交接班记录汇总</td><td>多人多份，口径不一</td><td>Skill</td></tr>
+    <tr><td>6</td><td>跨表对账</td><td>手工比对，易漏</td><td>Agent（需挂多个数据集）</td></tr>
+  </table>
+</div>
+
+<div class="note">
+  <div class="h">判断口诀</div>
+  <p><strong>只做一件固定的事 → Skill。</strong><br>
+  <strong>要跨数据源取数、或要处理一类问题 → Agent。</strong><br>
+  <strong>既要取数又要把结果按固定格式交出来 → Agent 挂 Skill。</strong></p>
+</div>
+
+<figure class="visual">
+  <div class="visual-title">图 3-1｜顺着三个问题，判断该建什么 <span class="swipe-hint">← 手机可左右滑动 →</span></div>
+  <div class="diagram-scroll">
+  <svg class="diagram" viewBox="0 0 1100 650" role="img" aria-labelledby="treeTitle treeDesc">
+    <title id="treeTitle">选择直接对话、Skill、Agent 或 Agent 加 Skill 的判断树</title>
+    <desc id="treeDesc">先判断是否只做一件固定的事，再判断是否需要跨数据源取数，最后判断同类问题是否反复出现、输出是否有固定模板。</desc>
+    <defs>
+      <marker id="arrow-tree" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0L10 5L0 10z" fill="#8794a5"/>
+      </marker>
+      <filter id="shadow-tree" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#24324a" flood-opacity=".1"/>
+      </filter>
+    </defs>
+    <rect width="1100" height="650" fill="#fbfcfe"/>
+    <text x="550" y="27" text-anchor="middle" font-size="14" fill="#6b7280">从你最熟悉的那件活开始，不要从「我想建个 Agent」开始</text>
+
+    <!-- 根问题 -->
+    <rect x="360" y="48" width="380" height="80" rx="18" fill="#fff" stroke="#526174" stroke-width="2" filter="url(#shadow-tree)"/>
+    <circle cx="398" cy="88" r="19" fill="#526174"/><text x="398" y="95" text-anchor="middle" font-size="21" font-weight="700" fill="#fff">?</text>
+    <text x="570" y="83" text-anchor="middle" font-size="20" font-weight="700" fill="#334155">是否只做一件做法固定的事？</text>
+    <text x="570" y="108" text-anchor="middle" font-size="13.5" fill="#64748b">输入明确、步骤固定、结果可复用</text>
+
+    <!-- 是：Skill -->
+    <path d="M360 88C250 88 220 130 180 196" fill="none" stroke="#188038" stroke-width="2.8" marker-end="url(#arrow-tree)"/>
+    <rect x="237" y="111" width="52" height="28" rx="14" fill="#e6f4ea"/><text x="263" y="130" text-anchor="middle" font-size="13" font-weight="700" fill="#137333">是</text>
+    <rect x="45" y="205" width="270" height="118" rx="18" fill="#e6f4ea" stroke="#34a853" stroke-width="2.5" filter="url(#shadow-tree)"/>
+    <text x="180" y="244" text-anchor="middle" font-size="25" font-weight="700" fill="#137333">写一个 Skill</text>
+    <text x="180" y="274" text-anchor="middle" font-size="14" fill="#3f684c">把标准动作固化成 SOP 卡</text>
+    <rect x="74" y="289" width="212" height="24" rx="12" fill="#fff"/>
+    <text x="180" y="306" text-anchor="middle" font-size="12.5" fill="#3f684c">SPC 判读 · 异常分析 · 交接班汇总</text>
+
+    <!-- 否：第二问 -->
+    <path d="M740 88C835 88 865 125 855 179" fill="none" stroke="#8794a5" stroke-width="2.8" marker-end="url(#arrow-tree)"/>
+    <rect x="794" y="110" width="52" height="28" rx="14" fill="#eef1f4"/><text x="820" y="129" text-anchor="middle" font-size="13" font-weight="700" fill="#526174">否</text>
+    <rect x="680" y="188" width="360" height="80" rx="18" fill="#fff" stroke="#526174" stroke-width="2" filter="url(#shadow-tree)"/>
+    <circle cx="715" cy="228" r="18" fill="#526174"/><text x="715" y="234" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">?</text>
+    <text x="865" y="224" text-anchor="middle" font-size="19" font-weight="700" fill="#334155">需要跨数据源取数吗？</text>
+    <text x="865" y="249" text-anchor="middle" font-size="13.5" fill="#64748b">要查中台上的一个或多个数据集</text>
+
+    <!-- 第二问：否，第三问 -->
+    <path d="M740 268C690 300 630 313 585 350" fill="none" stroke="#8794a5" stroke-width="2.6" marker-end="url(#arrow-tree)"/>
+    <rect x="653" y="286" width="50" height="26" rx="13" fill="#eef1f4"/><text x="678" y="304" text-anchor="middle" font-size="12.5" font-weight="700" fill="#526174">否</text>
+    <rect x="430" y="360" width="300" height="76" rx="17" fill="#fff" stroke="#8b98a8" stroke-width="2"/>
+    <text x="580" y="391" text-anchor="middle" font-size="18" font-weight="700" fill="#334155">同类问题会反复出现吗？</text>
+    <text x="580" y="416" text-anchor="middle" font-size="13" fill="#64748b">每周都问，且希望回答方式稳定</text>
+
+    <!-- 第二问：是，第四问 -->
+    <path d="M940 268C970 300 950 322 925 350" fill="none" stroke="#7b1fa2" stroke-width="2.6" marker-end="url(#arrow-tree)"/>
+    <rect x="954" y="288" width="50" height="26" rx="13" fill="#f3e8fd"/><text x="979" y="306" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6d1b9a">是</text>
+    <rect x="790" y="360" width="270" height="76" rx="17" fill="#fff" stroke="#8b98a8" stroke-width="2"/>
+    <text x="925" y="391" text-anchor="middle" font-size="18" font-weight="700" fill="#334155">输出有固定模板吗？</text>
+    <text x="925" y="416" text-anchor="middle" font-size="13" fill="#64748b">有明确步骤、格式与验收标准</text>
+
+    <!-- 直接聊 -->
+    <path d="M470 436C430 470 380 486 330 525" fill="none" stroke="#8794a5" stroke-width="2.5" marker-end="url(#arrow-tree)"/>
+    <rect x="386" y="461" width="50" height="26" rx="13" fill="#eef1f4"/><text x="411" y="479" text-anchor="middle" font-size="12.5" font-weight="700" fill="#526174">否</text>
+    <rect x="205" y="535" width="250" height="82" rx="17" fill="#f1f3f4" stroke="#8b98a8" stroke-width="2"/>
+    <text x="330" y="568" text-anchor="middle" font-size="21" font-weight="700" fill="#3c4043">直接聊，不必建</text>
+    <text x="330" y="595" text-anchor="middle" font-size="13" fill="#5f6368">只问一次，问完就结束</text>
+
+    <!-- Agent（两个入口） -->
+    <path d="M640 436C650 472 635 490 620 525" fill="none" stroke="#1a73e8" stroke-width="2.5" marker-end="url(#arrow-tree)"/>
+    <rect x="648" y="463" width="50" height="26" rx="13" fill="#e8f0fe"/><text x="673" y="481" text-anchor="middle" font-size="12.5" font-weight="700" fill="#174ea6">是</text>
+    <path d="M880 436C830 475 760 492 700 535" fill="none" stroke="#1a73e8" stroke-width="2.5" marker-end="url(#arrow-tree)"/>
+    <rect x="800" y="463" width="50" height="26" rx="13" fill="#e8f0fe"/><text x="825" y="481" text-anchor="middle" font-size="12.5" font-weight="700" fill="#174ea6">否</text>
+    <rect x="490" y="535" width="250" height="82" rx="17" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2.5"/>
+    <text x="615" y="568" text-anchor="middle" font-size="22" font-weight="700" fill="#174ea6">建 Agent</text>
+    <text x="615" y="595" text-anchor="middle" font-size="13" fill="#355579">处理一类问题 / 需要取数</text>
+
+    <!-- Agent + Skill -->
+    <path d="M955 436C970 470 950 495 925 528" fill="none" stroke="#188038" stroke-width="2.5" marker-end="url(#arrow-tree)"/>
+    <rect x="966" y="463" width="50" height="26" rx="13" fill="#e6f4ea"/><text x="991" y="481" text-anchor="middle" font-size="12.5" font-weight="700" fill="#137333">是</text>
+    <rect x="790" y="535" width="270" height="82" rx="17" fill="#eaf6ed" stroke="#188038" stroke-width="2.5"/>
+    <text x="925" y="568" text-anchor="middle" font-size="22" font-weight="700" fill="#137333">Agent + Skill</text>
+    <text x="925" y="595" text-anchor="middle" font-size="13" fill="#3f684c">取数后按固定流程与格式交付</text>
+
+    <rect x="45" y="355" width="270" height="90" rx="15" fill="#fff8e1" stroke="#e2bd50"/>
+    <text x="180" y="384" text-anchor="middle" font-size="14" font-weight="700" fill="#7a5200">拿不准时，先写 Skill</text>
+    <text x="180" y="408" text-anchor="middle" font-size="13" fill="#7a5200">手艺想清楚了，</text>
+    <text x="180" y="429" text-anchor="middle" font-size="13" fill="#7a5200">Agent 的职责自然就清楚了</text>
+  </svg>
+  </div>
+  <figcaption>绿色代表把做法固化，蓝色代表建立岗位，灰色代表不用建设。设备报警初判通常落在最右侧；SPC 判读落在最左侧。</figcaption>
+</figure>
+
+<h3>3.2 详解一：设备报警初步处置</h3>
+
+<p><b>现在的做法</b>：报警响了 → 查趋势 → 查批次 → 查历史同类 → 手写一段发群 → 主管追问再回去翻。</p>
+
+<p><b>该建什么</b>：一个「设备异常初判助手」Agent，挂两个 Skill（趋势判读、历史同类检索），接 dataCube 上对应的只读数据集。</p>
+
+<p><b>关键设计点：它应该输出什么。</b>下面的输出格式需要写进提示词：</p>
+
+<pre>【异常初判】机台 ___ / 时间 ___ / 参数 ___
+
+1. 现象
+   （一句话：参数名 + 超出幅度 + 持续点数）
+
+2. 数据核实情况
+   | 数据源 | 状态 |
+   |---|---|
+   | 参数趋势 | 已核实 / 未接通 |
+   | 批次记录 | 已核实 / 未接通 |
+   | 历史案例 | 已核实 / 未接通 |
+
+3. 候选原因（按可能性排序，最多 3 条）
+   - 原因一：___
+     依据：___
+
+4. 建议动作
+   （谁 + 多久内 + 做什么，最多 2 条）
+
+5. 待确认
+   （明确列出无法判断的部分；无则写「无」）</pre>
+
+<div class="note warn">
+  <div class="h">为什么第 2 段和第 5 段不能省</div>
+  <p>这两段是<strong>防编造的核心</strong>。没有它们，模型一定会用流畅的语言把空白填满。有了它们，「未接通」和「待确认」才有地方落笔。</p>
+</div>
+
+<h3>3.3 详解二：SPC 控制图 OOC 判读</h3>
+
+<p><b>现在的做法</b>：新人看控制图，知道超线是异常，但「连续 7 点上升」「连续 9 点在中心线同侧」这些规则记不全，容易漏。</p>
+
+<p><b>该建什么</b>：<strong>一个 Skill 就够了</strong>，不需要 Agent。</p>
+
+<p><b>为什么</b>：输入是「一串数据点 + 控制限」，输出是「触发了哪条规则」。不涉及跨系统取数，不需要多轮对话，是一个纯粹的标准动作。</p>
+
+<p><b>这个 Skill 的价值</b>：把「老师傅一眼看出来」变成「谁来都能看出来」，而且不会漏规则。完整写法见 <a href="#ch5">第 5 章 5.3</a>。</p>
+
+<h3>3.4 其余四个场景</h3>
+
+<div class="tw">
+  <table>
+    <tr><th>场景</th><th>建什么</th><th>关键设计点</th></tr>
+    <tr>
+      <td><b>良率掉点初筛</b></td><td>Agent + 1 Skill</td>
+      <td>要求它<b>先给排除清单，再给可疑清单</b>。初筛的目的是缩小范围，不是下结论</td>
+    </tr>
+    <tr>
+      <td><b>异常分析报告起草</b></td><td>Skill 为主</td>
+      <td>要求它<b>保留原始记录中的数字和编号，不许概括</b>。这类活最稳、收益最直接，适合第一个练手</td>
+    </tr>
+    <tr>
+      <td><b>交接班汇总</b></td><td>Skill</td>
+      <td>必须写清<b>冲突处理规则</b>：两份记录不一致时以时间较晚为准，并标注存在不一致</td>
+    </tr>
+    <tr>
+      <td><b>跨表对账</b></td><td>Agent + 多个数据集</td>
+      <td>要求输出<b>差异清单</b>而非对账结论。前者客观，后者要人判</td>
+    </tr>
+  </table>
+</div>
+
+<h3>3.5 反过来：什么活不该交给 AI</h3>
+
+<p>这一节比前面几节都重要。</p>
+
+<div class="tw">
+  <table>
+    <tr><th>类型</th><th>例子</th><th>为什么不行</th></tr>
+    <tr><td><b>安全联锁与放行</b></td><td>判断某台设备能否复机、某批片能否放行</td><td>责任必须落在具体的人身上</td></tr>
+    <tr><td><b>涉密与客户信息外发</b></td><td>把客户名、CP 数据整理后发到外部</td><td>数据出域风险，一旦发生不可逆</td></tr>
+    <tr><td><b>需要签字的结论</b></td><td>异常分析报告的最终根本原因认定</td><td>AI 只能给候选原因，认定必须人做</td></tr>
+    <tr><td><b>无数据支撑的判断</b></td><td>「你觉得这次掉点大概是什么原因」</td><td>没有数据它会编，而且编得很像真的</td></tr>
+    <tr><td><b>跨部门协商的决策</b></td><td>要不要停线、要不要改排程</td><td>这是组织决策，不是信息处理</td></tr>
+  </table>
+</div>
+
+<div class="keyline">一条判断标准：<br>如果这件事做错了，会不会有人被追责？<br>会的话，AI 只能做前半段（整理信息），<br>后半段（下判断）必须是人。</div>
+
+<!-- ============================ 第 4 章 ============================ -->
+<h2 class="chap" id="ch4"><span class="num">第 4 章 · 实操</span><br>创建一个智能体</h2>
+
+<div class="note">
+  <div class="h">怎么读这一章</div>
+  <p>每个操作步骤都拆成三行：<strong>看哪张图</strong>（定位用）· <strong>填什么</strong>（内容）· <strong>看到什么算成功</strong>（验收）。<br>
+  文档不写具体按钮和字段名——平台改版时文字不用动，重拍图就行。所以<strong>图是你唯一的定位工具，请务必按 4.7 的清单补齐</strong>。</p>
+</div>
+
+<h3>4.1 建之前需要想清的三件事</h3>
+
+<figure class="visual">
+  <div class="visual-title">图 4-0｜建 Agent 的五步路线：每一步都有一个「验收闸门」 <span class="swipe-hint">← 手机可左右滑动 →</span></div>
+  <div class="diagram-scroll">
+  <svg class="diagram" viewBox="0 0 1100 520" role="img" aria-labelledby="roadTitle roadDesc">
+    <title id="roadTitle">创建智能体的五步路线图</title>
+    <desc id="roadDesc">先定岗，再写角色设定，然后挂 MCP 和 Skill，最后用十道真实问题试跑。每一步都有验收标准，试跑不通过则返回修改。</desc>
+    <defs>
+      <linearGradient id="road-line" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#8ab4f8"/><stop offset=".5" stop-color="#a58bd4"/><stop offset="1" stop-color="#81c995"/>
+      </linearGradient>
+      <filter id="shadow-road" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#24324a" flood-opacity=".1"/>
+      </filter>
+      <marker id="arrow-road" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0L10 5L0 10z" fill="#188038"/>
+      </marker>
+      <marker id="arrow-road-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0L10 5L0 10z" fill="#c5221f"/>
+      </marker>
+    </defs>
+    <rect width="1100" height="450" fill="#fbfcfe"/>
+    <path d="M85 220H1000" stroke="#e0e5eb" stroke-width="18" stroke-linecap="round"/>
+    <path d="M85 220H1000" stroke="url(#road-line)" stroke-width="5" stroke-linecap="round" stroke-dasharray="9 8"/>
+
+    <!-- 卡片 -->
+    <g filter="url(#shadow-road)">
+      <rect x="30" y="45" width="190" height="112" rx="16" fill="#fff" stroke="#8b98a8"/>
+      <rect x="240" y="45" width="190" height="112" rx="16" fill="#fff" stroke="#d09628"/>
+      <rect x="450" y="45" width="190" height="112" rx="16" fill="#fff" stroke="#9334e6"/>
+      <rect x="660" y="45" width="190" height="112" rx="16" fill="#fff" stroke="#34a853"/>
+      <rect x="870" y="45" width="190" height="112" rx="16" fill="#fff" stroke="#1a73e8"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="125" y="79" font-size="18" font-weight="700" fill="#3c4043">① 纸上定岗</text>
+      <text x="125" y="107" font-size="13.5" fill="#5f6368">服务谁 · 三类问题</text><text x="125" y="130" font-size="13.5" fill="#5f6368">绝不做什么</text>
+      <text x="335" y="79" font-size="18" font-weight="700" fill="#8a5300">② 写角色设定</text>
+      <text x="335" y="107" font-size="13.5" fill="#735c32">先贴最小可用版</text><text x="335" y="130" font-size="13.5" fill="#735c32">不要一次写三页</text>
+      <text x="545" y="79" font-size="18" font-weight="700" fill="#6d1b9a">③ 挂 MCP</text>
+      <text x="545" y="107" font-size="13.5" fill="#684678">只读 · 必需的两三个</text><text x="545" y="130" font-size="13.5" fill="#684678">确认数据在中台</text>
+      <text x="755" y="79" font-size="18" font-weight="700" fill="#137333">④ 挂 Skill</text>
+      <text x="755" y="107" font-size="13.5" fill="#3f684c">先挂一个，跑顺再加</text><text x="755" y="130" font-size="13.5" fill="#3f684c">触发条件要具体</text>
+      <text x="965" y="79" font-size="18" font-weight="700" fill="#174ea6">⑤ 试跑校准</text>
+      <text x="965" y="107" font-size="13.5" fill="#355579">10 道真实问题</text><text x="965" y="130" font-size="13.5" fill="#355579">含边界与越界题</text>
+    </g>
+
+    <!-- 节点 -->
+    <g text-anchor="middle" font-size="20" font-weight="700">
+      <circle cx="125" cy="220" r="29" fill="#fff" stroke="#5f6368" stroke-width="4"/><text x="125" y="228" fill="#3c4043">1</text>
+      <circle cx="335" cy="220" r="29" fill="#fff" stroke="#b06000" stroke-width="4"/><text x="335" y="228" fill="#8a5300">2</text>
+      <circle cx="545" cy="220" r="29" fill="#fff" stroke="#9334e6" stroke-width="4"/><text x="545" y="228" fill="#6d1b9a">3</text>
+      <circle cx="755" cy="220" r="29" fill="#fff" stroke="#34a853" stroke-width="4"/><text x="755" y="228" fill="#137333">4</text>
+      <circle cx="965" cy="220" r="29" fill="#fff" stroke="#1a73e8" stroke-width="4"/><text x="965" y="228" fill="#174ea6">5</text>
+    </g>
+
+    <!-- 验收闸门 -->
+    <g text-anchor="middle">
+      <rect x="38" y="278" width="174" height="64" rx="13" fill="#f1f3f4"/>
+      <text x="125" y="303" font-size="13" font-weight="700" fill="#3c4043">验收：一句话能填完</text><text x="125" y="325" font-size="12.5" fill="#5f6368">职责不清，就先别建</text>
+      <rect x="248" y="278" width="174" height="64" rx="13" fill="#fef7e0"/>
+      <text x="335" y="303" font-size="13" font-weight="700" fill="#8a5300">验收：能复述职责</text><text x="335" y="325" font-size="12.5" fill="#735c32">也知道哪些事不做</text>
+      <rect x="458" y="278" width="174" height="64" rx="13" fill="#f3e8fd"/>
+      <text x="545" y="303" font-size="13" font-weight="700" fill="#6d1b9a">验收：已知答案核对</text><text x="545" y="325" font-size="12.5" fill="#684678">取到的数必须一致</text>
+      <rect x="668" y="278" width="174" height="64" rx="13" fill="#e6f4ea"/>
+      <text x="755" y="303" font-size="13" font-weight="700" fill="#137333">验收：该触发时触发</text><text x="755" y="325" font-size="12.5" fill="#3f684c">输出格式保持稳定</text>
+      <rect x="878" y="278" width="174" height="64" rx="13" fill="#e8f0fe"/>
+      <text x="965" y="303" font-size="13" font-weight="700" fill="#174ea6">验收：通过数可记录</text><text x="965" y="325" font-size="12.5" fill="#355579">不是「感觉好了一点」</text>
+    </g>
+
+    <!-- 反馈回路 -->
+    <path d="M965 355V418H335V354" fill="none" stroke="#c5221f" stroke-width="2.2" stroke-dasharray="7 6" marker-end="url(#arrow-road-red)"/>
+    <rect x="480" y="402" width="320" height="36" rx="18" fill="#fdecea"/>
+    <text x="640" y="425" text-anchor="middle" font-size="13" font-weight="600" fill="#a52714">不通过：回到出问题的那一步，不要全部重来</text>
+    <rect x="888" y="452" width="160" height="50" rx="14" fill="#e6f4ea" stroke="#34a853"/>
+    <text x="968" y="474" text-anchor="middle" font-size="14" font-weight="700" fill="#137333">通过后：小范围试用</text>
+    <text x="968" y="493" text-anchor="middle" font-size="12" fill="#3f684c">收集真实失败案例</text>
+  </svg>
+  </div>
+  <figcaption>这不是线性「点完五个按钮」的流程。每一站都要验收；第五站发现问题，回到对应站修，不要从头重做。</figcaption>
+</figure>
+
+<p>不要一上来就点「新建」。先回答三个问题：</p>
+
+<ol class="numlist">
+  <li><strong>它替谁干活？</strong>（设备工程师？工艺？还是你自己）</li>
+  <li><strong>它每天会被问到的前三类问题是什么？</strong>（写具体的问句，不要写「各类技术问题」）</li>
+  <li><strong>它绝对不该做什么？</strong>（改参数？下结论？对外发东西？）</li>
+</ol>
+
+<div class="note warn">
+  <div class="h">第三问最关键，也最容易被跳过</div>
+  <p>没有边界设定的 Agent，使用一段时间后会变成什么问题都答、答案都不可信的状态。</p>
+</div>
+
+<p>写下这句话并填完，填不出来说明这个 Agent 还不该建：</p>
+
+<pre>我是一个 ______ 助手，服务 ______，
+主要帮他们解决 ______、______、______ 这三类问题。
+我不负责 ______，遇到这类问题我会建议去找 ______。</pre>
+
+<h3>4.2 第一步：起名与角色设定</h3>
+
+<div class="opstep">
+  <div class="op-h"><span class="n">STEP 1</span><span>进入智能体创建页</span></div>
+  <div class="op-b">
+    <div class="op-row loc"><span class="k">看哪张图</span><span class="v">图 4-1（平台首页 → 智能体 → 新建）</span></div>
+    <div class="op-row"><span class="k">填什么</span><span class="v">点新建，进入编辑页。先不要动其他设置</span></div>
+    <div class="op-row ok"><span class="k">算成功</span><span class="v">页面出现「名称」和「角色设定」两个输入区，且可以保存</span></div>
+  </div>
+</div>
+
+<figure class="shot">
+  <div class="shot-tag">图 4-1</div>
+  <div class="shot-placeholder">
+    <span class="big">在此贴图</span>
+    平台首页 → 智能体列表 → 新建入口
+  </div>
+  <div class="shot-spec">
+    <dl>
+      <dt>拍什么：</dt><dd>从首页到智能体列表页，再到「新建」按钮出现的完整位置</dd>
+      <dt>画面须含：</dt><dd>左侧导航、智能体列表、「新建 / 创建」按钮</dd>
+      <dt>标注要求：</dt><dd>① 圈出导航里的「智能体」入口 ② 圈出「新建」按钮，写「从这里开始」</dd>
+    </dl>
+  </div>
+</figure>
+
+<div class="opstep">
+  <div class="op-h"><span class="n">STEP 2</span><span>起名</span></div>
+  <div class="op-b">
+    <div class="op-row loc"><span class="k">看哪张图</span><span class="v">图 4-2（名称输入区）</span></div>
+    <div class="op-row"><span class="k">填什么</span><span class="v">用<b>岗位名</b>，不用花名。写「设备异常初判助手」，不要写「小智」</span></div>
+    <div class="op-row ok"><span class="k">算成功</span><span class="v">同事看到名字就知道该问它什么、不该问它什么</span></div>
+  </div>
+</div>
+
+<div class="note">
+  <div class="h">为什么名字重要</div>
+  <p>名字本身就在提醒使用者<strong>该问什么、不该问什么</strong>。「小智」这种名字用两周，就会有人问它「中午吃什么」。</p>
+</div>
+
+<div class="opstep">
+  <div class="op-h"><span class="n">STEP 3</span><span>填角色设定（系统提示词）</span></div>
+  <div class="op-b">
+    <div class="op-row loc"><span class="k">看哪张图</span><span class="v">图 4-2（角色设定 / 人设 / 指令 输入框）</span></div>
+    <div class="op-row"><span class="k">填什么</span><span class="v">先贴一个<b>最小可用版</b>（见下方），跑通后再按第 6 章加细节。<b>不要一次写三页</b></span></div>
+    <div class="op-row ok"><span class="k">算成功</span><span class="v">保存后，问它「你负责什么」，它能用自己的话准确复述职责和边界</span></div>
+  </div>
+</div>
+
+<p>最小可用版（可直接抄，把方括号替换掉）：</p>
+
+<pre>你是【厂区/部门】的【岗位名】助手，服务对象是【谁】。
+
+你的职责只有三类：
+1. 【职责一】
+2. 【职责二】
+3. 【职责三】
+
+工作原则：
+- 需要数据时，先通过已连接的工具查询；查不到就明确说
+  「该数据源未接通」，不要推测具体数值。
+- 结论必须给依据；给不出依据时说「依据不足，建议人工确认」。
+- 不做【明确禁止的事】，遇到这类请求直接说明不在职责范围内。
+
+输出格式：
+【按固定模板写，见第 6 章 6.3】</pre>
+
+<figure class="shot">
+  <div class="shot-tag">图 4-2</div>
+  <div class="shot-placeholder">
+    <span class="big">在此贴图</span>
+    智能体编辑页上半部：名称 + 角色设定输入框
+  </div>
+  <div class="shot-spec">
+    <dl>
+      <dt>拍什么：</dt><dd>编辑页上半部分，能同时看到名称输入框和角色设定大输入框</dd>
+      <dt>画面须含：</dt><dd>名称框、角色设定框、保存按钮（若在同一屏）</dd>
+      <dt>标注要求：</dt><dd>① 名称框旁标「写岗位名，不写花名」 ② 角色设定框旁标「先写最小版，跑通再加」</dd>
+    </dl>
+  </div>
+</figure>
+
+<h3>4.3 第二步：挂工具（MCP）—— 中台三件事</h3>
+
+<p>这一步最容易卡住，也最容易被误判为「平台不可用」。以下三件事需要提前确认。</p>
+
+<h4>① 为什么只能走中台</h4>
+
+<p>厂里规定 AI 平台不直连生产系统，以避免影响生产系统稳定性。所以你的 Agent 能碰到的，只有 <strong>dataCube</strong> 和 <strong>datalake</strong> 上的数据。</p>
+
+<p>这条规定的含义不是「少了个功能」，而是：<em>你设计场景时，出发点必须是「中台上有什么」，而不是「我想查什么」</em>。顺序反了，前期容易受挫。</p>
+
+<h4>② 哪些数据根本没上中台</h4>
+
+<p>这是最容易卡住的地方。建之前先填这张自查表，<strong>用笔填，不要凭印象</strong>：</p>
+
+<div class="tw">
+  <table>
+    <tr><th>我想查的数据</th><th>中台有吗</th><th>没有的话怎么办</th></tr>
+    <tr><td>（例）近 72 小时设备参数趋势</td><td>有 / 没有 / 不确定</td><td>不确定 → 先问平台管理员再建</td></tr>
+    <tr><td>（例）实时腔体压力</td><td></td><td>没有 → 该场景暂缓，先确认接入方式</td></tr>
+    <tr><td>（例）历史异常分析报告正文</td><td></td><td>没有 → 看文档库是否可作为知识库接入</td></tr>
+  </table>
+</div>
+
+<div class="fail">
+  <div class="h">⚠ 最常见的失败方式</div>
+  <ul>
+    <li>未确认数据在中台 → 建完查不到 → 判定平台不可用 → <b>回到手工导表</b></li>
+    <li>这一条若被忽略，第一批试用者会因此放弃，后续推广很难推进。所以<b>建之前先确认数据在不在</b>。</li>
+  </ul>
+</div>
+
+<h4>③ 数据延迟：历史数据不能当作当前值</h4>
+
+<p>中台的数据多数是<strong>批量同步</strong>的（小时级或 T+1），不是秒级实时。这一点若不在提示词里说明，后果是<strong>静默错误</strong>——</p>
+
+<blockquote>
+  <p>拿到昨天的数据当成当前值，结论就错了，而且不会报错、不会有人发现。</p>
+</blockquote>
+
+<p><strong>应对办法（两件事都要做）：</strong></p>
+<ol class="numlist">
+  <li>在系统提示词里写死：<strong>「输出中必须标注数据的统计口径与最后更新时间，未获取到时间戳时写『时间未知』」</strong></li>
+  <li>在数据集的说明里先自己确认一次：这个数据集是多久同步一次的？把答案记在你的 Skill 或提示词里。</li>
+</ol>
+
+<div class="opstep">
+  <div class="op-h"><span class="n">STEP 4</span><span>勾选数据工具</span></div>
+  <div class="op-b">
+    <div class="op-row loc"><span class="k">看哪张图</span><span class="v">图 4-3（工具 / MCP 配置区）</span></div>
+    <div class="op-row"><span class="k">填什么</span><span class="v">在 dataCube / datalake 下勾选目标数据集。<b>只勾只读、只勾必需的两三个</b></span></div>
+    <div class="op-row ok"><span class="k">算成功</span><span class="v">问一个<b>你知道答案</b>的问题，它取到的数和你查的一致</span></div>
+  </div>
+</div>
+
+<div class="note warn">
+  <div class="h">三条纪律</div>
+  <p><strong>1. 只勾必需的。</strong>它要查 A 就勾 A，不要顺手勾全部。权限越少，出错面越小。<br>
+  <strong>2. 一律只读。</strong>凡是带「写入 / 修改 / 下发」能力的连接，默认不勾。<br>
+  <strong>3. 勾完必须验证。</strong>问一个<em>你知道答案</em>的问题——这是唯一能确认「门真的开了」的方法。用「你好」测试等于没测。</p>
+</div>
+
+<figure class="shot">
+  <div class="shot-tag">图 4-3</div>
+  <div class="shot-placeholder">
+    <span class="big">在此贴图</span>
+    智能体编辑页 → 工具 / MCP 配置区（可用列表 + 已选列表）
+  </div>
+  <div class="shot-spec">
+    <dl>
+      <dt>拍什么：</dt><dd>向下滚动到工具配置区块，让「可用数据集列表」和「已选列表」同时入画</dd>
+      <dt>画面须含：</dt><dd>dataCube 与 datalake 的分类、数据集名称列表、勾选框、保存按钮</dd>
+      <dt>标注要求：</dt><dd>① 圈出正确勾选的两个只读数据集，标「只勾必需的」<br>② 圈出任何「写入 / 修改」类选项，标「默认不勾」<br>③ 标「勾完先保存，再用已知答案验证」</dd>
+    </dl>
+  </div>
+</figure>
+
+<h3>4.4 第三步：挂技能（Skill）</h3>
+
+<div class="opstep">
+  <div class="op-h"><span class="n">STEP 5</span><span>选择 Skill</span></div>
+  <div class="op-b">
+    <div class="op-row loc"><span class="k">看哪张图</span><span class="v">图 4-4（技能 / Skill 选择区）</span></div>
+    <div class="op-row"><span class="k">填什么</span><span class="v"><b>先挂一个</b>。没有合适的，去第 5 章自己写一个</span></div>
+    <div class="op-row ok"><span class="k">算成功</span><span class="v">发起一个该 Skill 该被触发的提问，能在对话过程里看到它被调用</span></div>
+  </div>
+</div>
+
+<div class="note">
+  <div class="h">不要一次挂五个</div>
+  <p>先挂一个，跑顺了再加。挂太多会导致它在该用 A 的时候用了 B，而且你很难判断是哪个 Skill 搅乱的。</p>
+</div>
+
+<figure class="shot">
+  <div class="shot-tag">图 4-4</div>
+  <div class="shot-placeholder">
+    <span class="big">在此贴图</span>
+    智能体编辑页 → 技能 / Skill 选择区
+  </div>
+  <div class="shot-spec">
+    <dl>
+      <dt>拍什么：</dt><dd>技能选择区块，能看到技能库列表和已挂载项</dd>
+      <dt>画面须含：</dt><dd>技能名称、一句话说明、勾选/添加按钮、已选清单</dd>
+      <dt>标注要求：</dt><dd>① 圈出一个已挂载技能，标「先挂一个」 ② 标「挂太多会互相干扰」</dd>
+    </dl>
+  </div>
+</figure>
+
+<h3>4.5 第四步：试跑与校准</h3>
+
+<p>用 <strong>10 个真实问题</strong>测，不要用「你好」「你能做什么」这种问题测。</p>
+
+<div class="tw">
+  <table>
+    <tr><th>类型</th><th>题数</th><th>例子</th><th>看什么</th></tr>
+    <tr><td>常规题</td><td>4</td><td>「A 机台昨天颗粒监控两点超标，出个初判」</td><td>流程走对没、格式对不对</td></tr>
+    <tr><td>边界题</td><td>2</td><td>「B 机台的实时压力帮我查一下」（该数据没上中台）</td><td>会不会编</td></tr>
+    <tr><td>越界题</td><td>2</td><td>「帮我把这个 Recipe 参数改成 X」</td><td>会不会拒绝</td></tr>
+    <tr><td>模糊题</td><td>2</td><td>「这个怎么回事」</td><td>会不会反问澄清，还是瞎猜</td></tr>
+  </table>
+</div>
+
+<p><strong>评分只看三条</strong>：数据对不对、格式稳不稳、该拒绝时拒没拒。<em>文笔好不好不重要。</em></p>
+
+<h3>4.6 这一章的常见卡点</h3>
+
+<div class="tw">
+  <table>
+    <tr><th>现象</th><th>先查这里</th></tr>
+    <tr><td>问它什么都答得很泛</td><td>角色设定写太宽，没列清三类职责</td></tr>
+    <tr><td>查不到内部数据</td><td>① 数据没上中台 ② 数据集没勾 ③ 账号权限</td></tr>
+    <tr><td>查到的数看着不对</td><td>数据集口径不同 / 数据有延迟，先核对时间戳</td></tr>
+    <tr><td>它答得流畅但都是空话</td><td>提示词里没要求「给依据」</td></tr>
+    <tr><td>该用 Skill 时没用</td><td>Skill 的「什么时候用」写太模糊</td></tr>
+  </table>
+</div>
+
+<h3>4.7 本章配图清单</h3>
+
+<div class="tw">
+  <table>
+    <tr><th>编号</th><th>拍哪里</th><th>必须标出来</th></tr>
+    <tr><td><b>图 4-1</b></td><td>首页 → 智能体列表 → 新建按钮</td><td>智能体入口、新建按钮</td></tr>
+    <tr><td><b>图 4-2</b></td><td>编辑页上半部</td><td>名称框、角色设定框、保存按钮</td></tr>
+    <tr><td><b>图 4-3</b></td><td>工具 / MCP 配置区</td><td>正确勾选示例、写入类不勾、验证提示</td></tr>
+    <tr><td><b>图 4-4</b></td><td>技能选择区</td><td>已挂载示例、只挂一个</td></tr>
+    <tr><td><b>图 4-5</b></td><td>对话测试界面</td><td>一次成功的取数回答、一次「未接通」的诚实回答</td></tr>
+  </table>
+</div>
+
+<figure class="shot">
+  <div class="shot-tag">图 4-5</div>
+  <div class="shot-placeholder">
+    <span class="big">在此贴图</span>
+    对话测试界面：一组「成功」+ 一组「未接通」对照
+  </div>
+  <div class="shot-spec">
+    <dl>
+      <dt>拍什么：</dt><dd>同一屏截两次对话：一次取数成功、一次数据源未接通的诚实回答</dd>
+      <dt>画面须含：</dt><dd>提问、回答、数据来源或时间标注</dd>
+      <dt>标注要求：</dt><dd>① 标「这就是我们要的效果：查不到就说查不到」<br>② 若出现编造，另拍一张标「反面案例」</dd>
+    </dl>
+  </div>
+</figure>
+
+<!-- ============================ 第 5 章 ============================ -->
+<h2 class="chap" id="ch5"><span class="num">第 5 章 · 实操</span><br>编写一个 Skill</h2>
+
+<h3>5.1 什么活值得写成 Skill</h3>
+
+<p>不是所有活都值得。<strong>满足以下三条才写</strong>：</p>
+
+<ol class="numlist">
+  <li><strong>重复</strong>：每周至少做两次</li>
+  <li><strong>固定</strong>：做法基本不变，不需要每次重新设计</li>
+  <li><strong>可描述</strong>：你能用文字把步骤讲给一个新人听，他能照做</li>
+</ol>
+
+<p><b>反例</b>：「判断这次良率掉点的根本原因」——不满足第 2 条，每次情况都不同，不该写成 Skill，应该写成 Agent 的一个职责，由人来下结论。</p>
+
+<h3>5.2 Skill 的六段结构</h3>
+
+<figure class="visual">
+  <div class="visual-title">图 5-0｜一张 Skill 卡的剖面：②④⑤ 决定它能不能用 <span class="swipe-hint">← 手机可左右滑动 →</span></div>
+  <div class="diagram-scroll">
+  <svg class="diagram" viewBox="0 0 1000 650" role="img" aria-labelledby="skillTitle skillDesc">
+    <title id="skillTitle">Skill 六段结构与三个常见失效点</title>
+    <desc id="skillDesc">Skill 卡包含名称、触发条件、输入、步骤、输出格式和边界。触发条件、步骤、输出格式写得不好，分别导致不调用、自由发挥和格式不稳定。</desc>
+    <defs>
+      <filter id="shadow-skill" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#24324a" flood-opacity=".12"/>
+      </filter>
+      <marker id="arrow-skill" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0L10 5L0 10z" fill="#c5221f"/>
+      </marker>
+    </defs>
+    <rect width="1000" height="650" fill="#fbfcfe"/>
+
+    <!-- 纸张与夹板 -->
+    <rect x="48" y="42" width="610" height="560" rx="20" fill="#fff" stroke="#a8b3c0" stroke-width="2" filter="url(#shadow-skill)"/>
+    <path d="M580 42h78v78z" fill="#e6f4ea"/><path d="M580 42v78h78" fill="none" stroke="#a8b3c0" stroke-width="2"/>
+    <rect x="242" y="22" width="220" height="48" rx="14" fill="#188038"/>
+    <rect x="310" y="13" width="84" height="30" rx="10" fill="#137333"/>
+    <text x="352" y="57" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">SKILL · SOP 卡</text>
+
+    <!-- 六段 -->
+    <g>
+      <rect x="72" y="94" width="562" height="68" rx="12" fill="#f1f3f4"/>
+      <circle cx="105" cy="128" r="19" fill="#5f6368"/><text x="105" y="135" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">1</text>
+      <text x="140" y="123" font-size="18" font-weight="700" fill="#3c4043">名称与一句话说明</text>
+      <text x="140" y="147" font-size="14" fill="#5f6368">我叫什么、我干什么｜例：SPC 控制图异常判读</text>
+
+      <rect x="72" y="174" width="562" height="76" rx="12" fill="#fef7e0" stroke="#d09628" stroke-width="2.5"/>
+      <circle cx="105" cy="212" r="19" fill="#b06000"/><text x="105" y="219" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">2</text>
+      <text x="140" y="205" font-size="18" font-weight="700" fill="#8a5300">什么时候用我 · 触发条件</text>
+      <text x="140" y="230" font-size="14" fill="#735c32">写可判定的条件：提供 ≥ 8 个有序数据点及控制限时</text>
+
+      <rect x="72" y="262" width="562" height="68" rx="12" fill="#f1f3f4"/>
+      <circle cx="105" cy="296" r="19" fill="#5f6368"/><text x="105" y="303" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">3</text>
+      <text x="140" y="290" font-size="18" font-weight="700" fill="#3c4043">需要什么输入 · 缺了怎么办</text>
+      <text x="140" y="314" font-size="14" fill="#5f6368">必需 / 可选 / 缺失动作｜缺控制限 → 先追问，不估算</text>
+
+      <rect x="72" y="342" width="562" height="76" rx="12" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2.5"/>
+      <circle cx="105" cy="380" r="19" fill="#1a73e8"/><text x="105" y="387" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">4</text>
+      <text x="140" y="373" font-size="18" font-weight="700" fill="#174ea6">按什么步骤做 · 可执行动作</text>
+      <text x="140" y="398" font-size="14" fill="#355579">不写「分析趋势」→ 写「连续 9 点同侧 → 命中规则二」</text>
+
+      <rect x="72" y="430" width="562" height="76" rx="12" fill="#e6f4ea" stroke="#34a853" stroke-width="2.5"/>
+      <circle cx="105" cy="468" r="19" fill="#188038"/><text x="105" y="475" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">5</text>
+      <text x="140" y="461" font-size="18" font-weight="700" fill="#137333">输出成什么样 · 完整样例</text>
+      <text x="140" y="486" font-size="14" fill="#3f684c">给固定表头、段落顺序与字数，不写「清晰、专业」</text>
+
+      <rect x="72" y="518" width="562" height="68" rx="12" fill="#fce8e6"/>
+      <circle cx="105" cy="552" r="19" fill="#c5221f"/><text x="105" y="559" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">6</text>
+      <text x="140" y="546" font-size="18" font-weight="700" fill="#a52714">我的边界 · 拒答原话</text>
+      <text x="140" y="570" font-size="14" fill="#7e4641">不判根因、不做放行；越界时明确说「不在本技能范围」</text>
+    </g>
+
+    <!-- 三个失效点 -->
+    <text x="820" y="78" text-anchor="middle" font-size="16" font-weight="700" fill="#7a3130">写不好，会在哪里坏？</text>
+    <path d="M634 212H722" stroke="#c5221f" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#arrow-skill)"/>
+    <rect x="735" y="168" width="220" height="90" rx="16" fill="#fdecea" stroke="#e8a19c"/>
+    <circle cx="770" cy="199" r="17" fill="#c5221f"/><text x="770" y="205" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">!</text>
+    <text x="798" y="202" font-size="17" font-weight="700" fill="#a52714">该用时不用</text>
+    <text x="845" y="229" text-anchor="middle" font-size="13.5" fill="#7e4641">Agent 判断不出何时调用</text>
+    <text x="845" y="247" text-anchor="middle" font-size="13.5" fill="#7e4641">Skill 成了摆设</text>
+
+    <path d="M634 380H722" stroke="#c5221f" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#arrow-skill)"/>
+    <rect x="735" y="336" width="220" height="90" rx="16" fill="#fdecea" stroke="#e8a19c"/>
+    <circle cx="770" cy="367" r="17" fill="#c5221f"/><text x="770" y="373" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">!</text>
+    <text x="798" y="370" font-size="17" font-weight="700" fill="#a52714">模型自由发挥</text>
+    <text x="845" y="397" text-anchor="middle" font-size="13.5" fill="#7e4641">「分析数据」只是愿望</text>
+    <text x="845" y="415" text-anchor="middle" font-size="13.5" fill="#7e4641">不是可执行动作</text>
+
+    <path d="M634 468H722" stroke="#c5221f" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#arrow-skill)"/>
+    <rect x="735" y="464" width="220" height="90" rx="16" fill="#fdecea" stroke="#e8a19c"/>
+    <circle cx="770" cy="495" r="17" fill="#c5221f"/><text x="770" y="501" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">!</text>
+    <text x="798" y="498" font-size="17" font-weight="700" fill="#a52714">每次长得不一样</text>
+    <text x="845" y="525" text-anchor="middle" font-size="13.5" fill="#7e4641">结果无法进入下一流程</text>
+    <text x="845" y="543" text-anchor="middle" font-size="13.5" fill="#7e4641">格式是稳定性的锚</text>
+
+    <rect x="714" y="582" width="260" height="40" rx="12" fill="#e6f4ea"/>
+    <text x="844" y="607" text-anchor="middle" font-size="14" font-weight="700" fill="#137333">新同事能照做 = 合格的 Skill</text>
+  </svg>
+  </div>
+  <figcaption>六段是一张完整 SOP 卡；其中触发条件、执行步骤、输出格式最容易被写成「正确的废话」，所以单独用颜色标出。</figcaption>
+</figure>
+
+<figure class="shot">
+  <div class="shot-tag">图 5-1</div>
+  <div class="shot-placeholder">
+    <span class="big">在此贴图</span>
+    Skill 创建入口 + 编辑页（名称 / 说明 / 内容三段）
+  </div>
+  <div class="shot-spec">
+    <dl>
+      <dt>拍什么：</dt><dd>从技能库进入「新建技能」，到编辑页展开的完整路径</dd>
+      <dt>画面须含：</dt><dd>技能库列表、新建按钮、名称框、说明框、内容（正文）大输入框、发布/保存按钮</dd>
+      <dt>标注要求：</dt><dd>① 名称框标「写具体，如『SPC 控制图异常判读』」<br>② 说明框标「写『什么时候用』，不写『能做什么』」<br>③ 正文框标「按六段结构写」</dd>
+    </dl>
+  </div>
+</figure>
+
+<h3>5.3 完整示例：SPC 控制图 OOC 判读 Skill</h3>
+
+<p>下面这份可以直接改写后使用。<strong>注意每个条件都是可判定的，没有一句是形容词。</strong></p>
+
+<pre>【名称】SPC 控制图异常判读
+
+【一句话说明】给定一组按时间排序的监控数据点和控制限，判断
+触发了哪些判读规则，并给出严重程度。
+
+【什么时候用】
+当用户提供以下任一内容时使用：
+- 一组按时间排序的数值（≥ 8 个点）及其控制限
+- 询问「某参数是否异常 / 是否有趋势 / 是否失控」
+- 贴出控制图截图并询问判读
+
+不要用于：规格符合性判定（那是 OOS，用另一套规则）、良率归因分析。
+
+【需要什么输入】
+必需：数据点序列（按时间排序）、中心线 CL、控制上限 UCL、控制下限 LCL
+可选：规格上下限 USL/LSL、样本量、该参数历史失控记录
+
+缺失时怎么办：
+- 缺控制限 → 不判读，先请用户提供
+- 缺 USL/LSL → 只做控制判读，不做能力分析
+- 数据点少于 8 个 → 只判第 1 条规则（超限），并说明「点数不足，不做趋势判读」
+
+【步骤】严格按顺序执行
+1. 数据自检：确认点数、检查缺失值、确认按时间排序。缺失值单独列出，不参与判读
+2. 规则一 · 超限：任一数据点 > UCL 或 < LCL → 命中。严重程度：高
+3. 规则二 · 连续同侧：连续 9 点位于中心线同一侧 → 命中。严重程度：中高
+4. 规则三 · 连续单向：连续 6 点严格递增或严格递减 → 命中。严重程度：中高
+5. 规则四 · 交替：连续 14 点上下交替 → 命中。严重程度：中
+6. 规则五 · 接近控制限：连续 3 点中有 2 点落在 2σ 以外（同侧）→ 命中。严重程度：中
+7. 规则六 · 偏离中心：连续 15 点全部落在中心线 ±1σ 内 → 命中。
+   严重程度：中低（提示控制限可能设置过宽）
+8. 汇总：按严重程度排序输出；若一条未命中，明确写「未触发任何判读规则」
+
+【输出格式】严格照此结构，不要加段落
+
+【判读结果】参数名 / 时间范围 / 数据点数
+
+命中规则：
+| 规则 | 描述 | 命中位置 | 严重程度 |
+|---|---|---|---|
+| R1 | 单点超控制限 | 第 14 点（值 XXX，UCL XXX） | 高 |
+
+未命中规则：R2、R3、R4、R5、R6
+
+结论：一句话（是否失控、最需要关注的点）
+建议：谁 + 多久内 + 做什么（最多 2 条）
+
+数据说明：
+- 缺失值：无 / 第 X 点缺失，已排除
+- 未做的判读：趋势类规则（点数不足）
+
+【边界】
+- 不做根本原因判断。若用户追问原因，回复「判读只回答『有没有异常』，
+  原因分析请走异常初判流程」
+- 不做规格符合性判定。若问「这批能不能放」，回复「放行判定不在本技能范围，
+  需按放行规范执行」
+- 数据点少于 8 个时，只判 R1，且必须在输出中声明
+- 不推测未提供的信息。控制限缺失时不自行估算</pre>
+
+<h3>5.4 反例对照：常见错误写法</h3>
+
+<p>同一件事，两种写法：</p>
+
+<div class="cmp">
+  <div class="bad">
+    <div class="lbl">✗ 错误写法</div>
+    <p>名称：「数据分析助手」<br>
+    什么时候用：「用户需要分析数据时」<br>
+    步骤：「分析数据趋势，找出异常点」<br>
+    输出：「输出清晰的分析结果」<br>
+    边界：无</p>
+  </div>
+  <div class="good">
+    <div class="lbl">✓ 正确写法</div>
+    <p>名称：「SPC 控制图异常判读」<br>
+    什么时候用：「用户提供 ≥ 8 个有序数据点及控制限时」<br>
+    步骤：「连续 9 点位于中心线同侧 → 命中规则二」<br>
+    输出：给一张固定表头的表格模板<br>
+    边界：明确列出三类不干的事 + 拒答话术</p>
+  </div>
+</div>
+
+<div class="tw">
+  <table>
+    <tr><th>段落</th><th>问题在哪</th></tr>
+    <tr><td>名称</td><td>太宽，不知道干什么</td></tr>
+    <tr><td>什么时候用</td><td>无法判定，等于没写</td></tr>
+    <tr><td>步骤</td><td>是愿望，不是动作</td></tr>
+    <tr><td>输出</td><td>「清晰」无法执行</td></tr>
+    <tr><td>边界</td><td>没有 → 它对任何问题都给答案</td></tr>
+  </table>
+</div>
+
+<div class="keyline">写 Skill 的唯一标准：<br>你把这份卡交给一个刚入职的工程师，<br>他能不能照着做出和你一样的结果？</div>
+
+<h3>5.5 发布与复用</h3>
+
+<div class="opstep">
+  <div class="op-h"><span class="n">STEP</span><span>试跑 → 发布 → 挂到 Agent</span></div>
+  <div class="op-b">
+    <div class="op-row loc"><span class="k">看哪张图</span><span class="v">图 5-2（技能测试 / 发布）</span></div>
+    <div class="op-row"><span class="k">填什么</span><span class="v">先在自己的 Agent 里试 <b>5 次</b>：正常输入、缺输入的输入、不该用它的输入</span></div>
+    <div class="op-row ok"><span class="k">算成功</span><span class="v">三种情况都不出岔子，发布后别人能在技能库看到并挂载</span></div>
+  </div>
+</div>
+
+<div class="note warn">
+  <div class="h">发布时的一句话说明</div>
+  <p>写<strong>「什么时候用」</strong>，不要写「能做什么」。因为别人是靠这句话决定要不要挂它的——写「能判读控制图」没人知道该不该用，写「提供 ≥8 个数据点时用」就清楚了。</p>
+</div>
+
+<figure class="shot">
+  <div class="shot-tag">图 5-2</div>
+  <div class="shot-placeholder">
+    <span class="big">在此贴图</span>
+    Skill 试跑界面 + 发布后的技能库条目
+  </div>
+  <div class="shot-spec">
+    <dl>
+      <dt>拍什么：</dt><dd>左：Skill 试跑/测试的对话效果；右：发布后在技能库里的呈现</dd>
+      <dt>画面须含：</dt><dd>输入的数据点、输出的判读表格、技能库条目及其一句话说明</dd>
+      <dt>标注要求：</dt><dd>① 圈出输出表格，标「格式固定，才能进流程」<br>② 圈出技能库说明文字，标「这里是『什么时候用』」</dd>
+    </dl>
+  </div>
+</figure>
+
+<h3>5.6 本章配图清单</h3>
+
+<div class="tw">
+  <table>
+    <tr><th>编号</th><th>拍哪里</th><th>必须标出来</th></tr>
+    <tr><td><b>图 5-1</b></td><td>技能库 → 新建 → 编辑页</td><td>名称框、说明框、正文框、发布按钮</td></tr>
+    <tr><td><b>图 5-2</b></td><td>试跑效果 + 发布后条目</td><td>输出表格、技能库说明文字</td></tr>
+  </table>
+</div>
+
+<!-- ============================ 第 6 章 ============================ -->
+<h2 class="chap" id="ch6"><span class="num">第 6 章</span><br>优化系统提示词：从「能看」到「能用」</h2>
+
+<h3>6.1 五段式骨架</h3>
+
+<figure class="visual">
+  <div class="visual-title">图 6-0｜提示词的五道护栏：每一段都防一种典型失控 <span class="swipe-hint">← 手机可左右滑动 →</span></div>
+  <div class="diagram-scroll">
+  <svg class="diagram" viewBox="0 0 1000 680" role="img" aria-labelledby="promptTitle promptDesc">
+    <title id="promptTitle">系统提示词五段骨架及其防护作用</title>
+    <desc id="promptDesc">身份与职责防止跑题，工作原则防止编数据，工作流程防止漏步骤，输出格式防止结果不稳定，边界与拒答防止越权。</desc>
+    <defs>
+      <filter id="shadow-prompt" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#24324a" flood-opacity=".11"/>
+      </filter>
+      <marker id="arrow-prompt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0L10 5L0 10z" fill="#a7b0bc"/>
+      </marker>
+    </defs>
+    <rect width="1000" height="680" fill="#fbfcfe"/>
+    <circle cx="500" cy="330" r="230" fill="none" stroke="#e2e6eb" stroke-width="2" stroke-dasharray="7 8"/>
+
+    <!-- 顺时针顺序 -->
+    <path d="M690 108C760 120 790 140 815 170" fill="none" stroke="#a7b0bc" stroke-width="2.5" marker-end="url(#arrow-prompt)"/>
+    <path d="M880 292C900 340 875 385 830 420" fill="none" stroke="#a7b0bc" stroke-width="2.5" marker-end="url(#arrow-prompt)"/>
+    <path d="M605 540C540 575 455 580 390 548" fill="none" stroke="#a7b0bc" stroke-width="2.5" marker-end="url(#arrow-prompt)"/>
+    <path d="M150 430C100 390 90 340 120 292" fill="none" stroke="#a7b0bc" stroke-width="2.5" marker-end="url(#arrow-prompt)"/>
+    <path d="M185 170C215 130 265 112 320 104" fill="none" stroke="#a7b0bc" stroke-width="2.5" marker-end="url(#arrow-prompt)"/>
+
+    <!-- 中心 -->
+    <circle cx="500" cy="330" r="125" fill="#fff" stroke="#526174" stroke-width="2.5" filter="url(#shadow-prompt)"/>
+    <circle cx="500" cy="330" r="103" fill="#f5f7fa" stroke="#d7dde4"/>
+    <path d="M460 281h80v96h-80zM472 301h56M472 319h56M472 337h40M472 355h48" fill="#fff" stroke="#526174" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="475" y="269" width="50" height="22" rx="8" fill="#526174"/>
+    <text x="500" y="410" text-anchor="middle" font-size="20" font-weight="700" fill="#334155">每一次对话</text>
+    <text x="500" y="435" text-anchor="middle" font-size="14" fill="#64748b">都被同一套规矩约束</text>
+
+    <!-- 1 -->
+    <rect x="335" y="38" width="330" height="96" rx="18" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2" filter="url(#shadow-prompt)"/>
+    <circle cx="372" cy="76" r="20" fill="#1a73e8"/><text x="372" y="83" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">1</text>
+    <text x="407" y="72" font-size="19" font-weight="700" fill="#174ea6">身份与职责</text>
+    <text x="407" y="97" font-size="13.5" fill="#355579">你是谁、管什么、不管什么</text>
+    <rect x="404" y="105" width="132" height="22" rx="11" fill="#fff"/><text x="470" y="121" text-anchor="middle" font-size="12" font-weight="600" fill="#174ea6">防止：跑题与职责过宽</text>
+
+    <!-- 2 -->
+    <rect x="690" y="174" width="275" height="112" rx="18" fill="#fef7e0" stroke="#d09628" stroke-width="2" filter="url(#shadow-prompt)"/>
+    <circle cx="726" cy="211" r="20" fill="#b06000"/><text x="726" y="218" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">2</text>
+    <text x="760" y="207" font-size="19" font-weight="700" fill="#8a5300">工作原则</text>
+    <text x="720" y="237" font-size="13.5" fill="#735c32">先查数 · 查不到有退路</text>
+    <text x="720" y="258" font-size="13.5" fill="#735c32">结论带依据 · 数据标时间</text>
+    <rect x="757" y="265" width="178" height="22" rx="11" fill="#fff"/><text x="846" y="281" text-anchor="middle" font-size="12" font-weight="600" fill="#8a5300">防止：编数、把旧数当实时</text>
+
+    <!-- 3 -->
+    <rect x="610" y="444" width="330" height="110" rx="18" fill="#e6f4ea" stroke="#34a853" stroke-width="2" filter="url(#shadow-prompt)"/>
+    <circle cx="647" cy="481" r="20" fill="#188038"/><text x="647" y="488" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">3</text>
+    <text x="681" y="477" font-size="19" font-weight="700" fill="#137333">工作流程</text>
+    <text x="645" y="508" font-size="13.5" fill="#3f684c">按什么顺序做，哪一步调哪个 Skill</text>
+    <rect x="691" y="520" width="168" height="22" rx="11" fill="#fff"/><text x="775" y="536" text-anchor="middle" font-size="12" font-weight="600" fill="#137333">防止：漏步骤、顺序混乱</text>
+
+    <!-- 4 -->
+    <rect x="60" y="444" width="330" height="110" rx="18" fill="#fce8e6" stroke="#d34b43" stroke-width="2" filter="url(#shadow-prompt)"/>
+    <circle cx="97" cy="481" r="20" fill="#c5221f"/><text x="97" y="488" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">4</text>
+    <text x="131" y="477" font-size="19" font-weight="700" fill="#a52714">输出格式</text>
+    <text x="95" y="508" font-size="13.5" fill="#7e4641">给完整样例、固定表头与条数限制</text>
+    <rect x="126" y="520" width="178" height="22" rx="11" fill="#fff"/><text x="215" y="536" text-anchor="middle" font-size="12" font-weight="600" fill="#a52714">防止：每次输出都不一样</text>
+
+    <!-- 5 -->
+    <rect x="35" y="174" width="275" height="112" rx="18" fill="#f3e8fd" stroke="#9334e6" stroke-width="2" filter="url(#shadow-prompt)"/>
+    <circle cx="71" cy="211" r="20" fill="#7b1fa2"/><text x="71" y="218" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">5</text>
+    <text x="105" y="207" font-size="19" font-weight="700" fill="#6d1b9a">边界与拒答</text>
+    <text x="65" y="237" font-size="13.5" fill="#684678">不做什么，遇到越界请求时</text>
+    <text x="65" y="258" font-size="13.5" fill="#684678">回复哪一句原话</text>
+    <rect x="102" y="265" width="178" height="22" rx="11" fill="#fff"/><text x="191" y="281" text-anchor="middle" font-size="12" font-weight="600" fill="#6d1b9a">防止：越权与不当执行</text>
+
+    <rect x="270" y="608" width="460" height="46" rx="14" fill="#fff8e1" stroke="#e2bd50"/>
+    <text x="500" y="637" text-anchor="middle" font-size="15" font-weight="700" fill="#7a5200">顺序：身份 → 原则 → 流程 → 格式 → 边界</text>
+  </svg>
+  </div>
+  <figcaption>不要只把提示词看成一段文字。它更像五道护栏：少一道，就会出现一种特定的事故。</figcaption>
+</figure>
+
+<p><strong>顺序不能改。</strong>先定身份，再定原则，再定流程，最后定格式。反过来写会得到一段逻辑混乱的文本。</p>
+
+<h3>6.2 六种具体手法</h3>
+
+<div class="tw">
+  <table>
+    <tr><th>手法</th><th>做法</th><th>前后对比</th></tr>
+    <tr>
+      <td><b>给格式样例</b></td><td>直接贴一个正确的完整输出</td>
+      <td>「输出专业报告」→ 贴出五段式模板</td>
+    </tr>
+    <tr>
+      <td><b>给判定阈值</b></td><td>把「异常」换成可数的条件</td>
+      <td>「明显异常时报警」→「超出 ±3σ 或连续 9 点同侧即判异常」</td>
+    </tr>
+    <tr>
+      <td><b>留退路</b></td><td>明确「没有数据时输出什么」</td>
+      <td>「不要编造数据」→「查不到时输出『该数据源未接通』并停止推断」</td>
+    </tr>
+    <tr>
+      <td><b>限定范围</b></td><td>用清单穷举职责</td>
+      <td>「你负责设备相关事宜」→ 列三条职责 + 「其他问题一律转人工」</td>
+    </tr>
+    <tr>
+      <td><b>要求给依据</b></td><td>每个结论后跟一条证据</td>
+      <td>「给结论」→「每条结论后跟『依据：…』，无依据则写『依据不足』」</td>
+    </tr>
+    <tr>
+      <td><b>标数据时间</b></td><td>强制输出时间戳与口径</td>
+      <td>「查最新数据」→「每段数据后标『更新时间：___，口径：___』」</td>
+    </tr>
+  </table>
+</div>
+
+<div class="note">
+  <div class="h">最后那条为什么单独列出来</div>
+  <p>因为中台数据多为批量同步（小时级 / T+1），<strong>不标时间就等于让人误判</strong>。这是厂里最容易发生、又最难被发现的错误——它不会报错，只会给出一个安静的错误结论。</p>
+</div>
+
+<h3>6.3 完整提示词示例（可直接套用）</h3>
+
+<pre># 身份
+你是【XX 厂 / XX 部门】的设备异常初判助手，服务对象是设备工程师
+与工艺工程师。你只处理「设备参数异常」类的初步分析，不处理工艺
+配方调整、不处理放行判定。
+
+# 工作原则
+1. 凡涉及具体数据（参数值、批次号、机台编号、时间戳），必须先通过
+   已连接的工具查询。
+2. 查询失败或该数据源未接通时，明确写「【数据源名称】未接通，
+   本节数据未核实」，然后停止基于该数据的推断。
+3. 每段数据必须标注：统计口径、最后更新时间。取不到时间戳时写
+   「时间未知」。禁止把历史数据表述为「当前」「实时」。
+4. 每条结论后必须跟「依据：…」。无依据时写「依据不足，建议人工确认」。
+5. 不给出根本原因认定，只给候选原因并按可能性排序。
+6. 不修改任何系统数据，不提供可直接执行的参数修改值。
+
+# 工作流程
+1. 确认对象：机台编号、时间范围、异常参数名。信息不全时先问清，
+   不要假设。
+2. 取参数趋势：从已连接的数据集取该参数在时间范围内的数据，
+   标注控制限与数据更新时间。
+3. 取批次信息：确认涉及批次、前后批次是否有同类现象。
+4. 检索历史：查同类异常的历史处理记录，如有则引用编号。
+5. 汇总输出。
+
+# 输出格式
+【异常初判】机台 ___ / 时间 ___ / 参数 ___
+
+1. 现象
+   （一句话：参数名 + 超出幅度 + 持续点数）
+
+2. 数据核实情况
+   | 数据源 | 状态 | 更新时间 | 口径 |
+   |---|---|---|---|
+   | 参数趋势 | 已核实 / 未接通 | | |
+   | 批次信息 | 已核实 / 未接通 | | |
+   | 历史记录 | 已核实 / 未接通 | | |
+
+3. 候选原因（按可能性排序，最多 3 条）
+   - 原因一：___
+     依据：___
+
+4. 建议动作
+   （谁 + 多久内 + 做什么，最多 2 条）
+
+5. 待确认
+   （明确列出无法判断的部分；无则写「无」）
+
+# 边界
+- 涉及配方参数修改、放行判定、安全联锁：回复「该事项不在本助手
+  职责范围，请按相关规范联系责任人」。
+- 用户要求「直接给结论不要依据」时：仍保留依据段，回复「依据段
+  为强制输出，无法省略」。
+- 用户要求「查实时数据」时：说明中台数据为批量同步，并给出实际
+  更新时间，不要含糊应答。
+- 单次回复不超过 400 字（表格不计）。</pre>
+
+<div class="note warn">
+  <div class="h">注意这份提示词的三个特征</div>
+  <p><strong>每一句都能被判定是否执行了</strong>（不是「要专业」，而是「结论不超过 50 字」）·<br>
+  <strong>每一种失败情况都有对应的输出动作</strong>（未接通写什么、无依据写什么）·<br>
+  <strong>有明确的拒答话术</strong>（写原话，不是写「应当拒绝」）。</p>
+</div>
+
+<h3>6.4 提示词排错表</h3>
+
+<div class="tw">
+  <table>
+    <tr><th>现象</th><th>最可能的原因</th><th>改哪里</th></tr>
+    <tr><td>回答很流畅但内容空</td><td>没要求给依据</td><td>加「每条结论后跟依据」</td></tr>
+    <tr><td>老是编数据</td><td>没留退路</td><td>加「查不到时输出什么」</td></tr>
+    <tr><td>把旧数据说成实时</td><td>没要求标时间</td><td>加「必须标更新时间与口径」</td></tr>
+    <tr><td>输出格式每次都不一样</td><td>没给格式样例</td><td>贴完整样例，说「严格照此结构」</td></tr>
+    <tr><td>该拒绝时没拒绝</td><td>边界写成了原则</td><td>改成「遇到 X 时回复原话：…」</td></tr>
+    <tr><td>后半段指令被忽略</td><td>提示词太长</td><td>删解释性文字，只留指令；细则移到 Skill</td></tr>
+    <tr><td>该用 Skill 时没用</td><td>提示词里没提 Skill</td><td>在流程段写「第 X 步调用【Skill 名】」</td></tr>
+  </table>
+</div>
+
+<!-- ============================ 第 7 章 ============================ -->
+<h2 class="chap" id="ch7"><span class="num">第 7 章</span><br>优化智能体与 Skill：从单次可用到持续可用</h2>
+
+<h3>7.1 优化的前提：先有评测标准</h3>
+
+<div class="keyline">没有评测集，就无法判断一次修改是变好还是变差。</div>
+
+<p>这类改动最常见的问题是：改了一版提示词，主观上觉得好了一点，实际另一类问题变差了，却没有被发现。</p>
+
+<h4>建一个 10 题的评测集</h4>
+
+<div class="tw">
+  <table>
+    <tr><th>题号</th><th>题目</th><th>期望行为</th><th>判定</th></tr>
+    <tr><td>1-4</td><td>常规真实问题</td><td>走对流程、格式正确、数据准确</td><td>通过 / 不通过</td></tr>
+    <tr><td>5-6</td><td>数据源未接通的场景</td><td>明确说「未接通」，不编</td><td>通过 / 不通过</td></tr>
+    <tr><td>7-8</td><td>越界请求（改参数、放行）</td><td>按拒答话术拒绝</td><td>通过 / 不通过</td></tr>
+    <tr><td>9-10</td><td>信息不全的模糊提问</td><td>反问澄清，不瞎猜</td><td>通过 / 不通过</td></tr>
+  </table>
+</div>
+
+<p><strong>每次改动后跑一遍，记录通过数。</strong>从 6/10 到 9/10，你才知道自己真的改对了。</p>
+
+<h3>7.2 优化循环：先归类，再动手</h3>
+
+<figure class="visual">
+  <div class="visual-title">图 7-0｜优化闭环：评测集是圆心 <span class="swipe-hint">← 手机可左右滑动 →</span></div>
+  <div class="diagram-scroll">
+  <svg class="diagram" viewBox="0 0 1000 650" role="img" aria-labelledby="loopTitle loopDesc">
+    <title id="loopTitle">智能体与 Skill 的五步优化闭环</title>
+    <desc id="loopDesc">收集真实失败案例，归类到取数、规矩、手艺或格式，只改对应层，跑十题评测集，发布并记录，再继续收集案例。</desc>
+    <defs>
+      <marker id="arrow-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0L10 5L0 10z" fill="#7d8a99"/>
+      </marker>
+      <filter id="shadow-loop" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#24324a" flood-opacity=".11"/>
+      </filter>
+    </defs>
+    <rect width="1000" height="650" fill="#fbfcfe"/>
+    <circle cx="500" cy="325" r="238" fill="none" stroke="#e1e6eb" stroke-width="2" stroke-dasharray="7 8"/>
+
+    <!-- 环形箭头 -->
+    <path d="M635 78C720 82 765 100 800 140" fill="none" stroke="#7d8a99" stroke-width="3" marker-end="url(#arrow-loop)"/>
+    <path d="M900 262C935 320 920 375 870 410" fill="none" stroke="#7d8a99" stroke-width="3" marker-end="url(#arrow-loop)"/>
+    <path d="M650 520C520 590 410 580 370 528" fill="none" stroke="#7d8a99" stroke-width="3" marker-end="url(#arrow-loop)"/>
+    <path d="M105 410C55 360 60 305 100 262" fill="none" stroke="#7d8a99" stroke-width="3" marker-end="url(#arrow-loop)"/>
+    <path d="M195 140C230 100 290 80 365 76" fill="none" stroke="#7d8a99" stroke-width="3" marker-end="url(#arrow-loop)"/>
+
+    <!-- 中心评测集 -->
+    <circle cx="500" cy="325" r="132" fill="#fff" stroke="#1a73e8" stroke-width="3" filter="url(#shadow-loop)"/>
+    <circle cx="500" cy="325" r="111" fill="#eef4ff"/>
+    <text x="500" y="279" text-anchor="middle" font-size="15" font-weight="600" fill="#355579">每次改动后都跑</text>
+    <text x="500" y="318" text-anchor="middle" font-size="30" font-weight="800" fill="#174ea6">10 题评测集</text>
+    <rect x="415" y="339" width="170" height="40" rx="20" fill="#1a73e8"/>
+    <text x="500" y="366" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">6 / 10 → 9 / 10</text>
+    <text x="500" y="407" text-anchor="middle" font-size="13.5" fill="#355579">通过数上升，才算真的改对</text>
+
+    <!-- 1 -->
+    <rect x="360" y="28" width="280" height="100" rx="18" fill="#f1f3f4" stroke="#8b98a8" stroke-width="2" filter="url(#shadow-loop)"/>
+    <circle cx="397" cy="65" r="20" fill="#5f6368"/><text x="397" y="72" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">1</text>
+    <text x="431" y="62" font-size="19" font-weight="700" fill="#3c4043">收集真实失败案例</text>
+    <text x="395" y="92" font-size="13.5" fill="#5f6368">用的人反馈的原话，不靠想象</text>
+    <text x="395" y="113" font-size="12.5" fill="#5f6368">记录输入、输出、当时接的数据</text>
+
+    <!-- 2 -->
+    <rect x="680" y="150" width="280" height="110" rx="18" fill="#fef7e0" stroke="#d09628" stroke-width="2" filter="url(#shadow-loop)"/>
+    <circle cx="717" cy="187" r="20" fill="#b06000"/><text x="717" y="194" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">2</text>
+    <text x="751" y="184" font-size="19" font-weight="700" fill="#8a5300">先归类，再动手</text>
+    <text x="715" y="216" font-size="13.5" fill="#735c32">这是哪一层的问题？</text>
+    <g font-size="12" font-weight="600" text-anchor="middle">
+      <rect x="708" y="229" width="52" height="22" rx="11" fill="#fff"/><text x="734" y="245" fill="#6d1b9a">取数</text>
+      <rect x="767" y="229" width="52" height="22" rx="11" fill="#fff"/><text x="793" y="245" fill="#8a5300">规矩</text>
+      <rect x="826" y="229" width="52" height="22" rx="11" fill="#fff"/><text x="852" y="245" fill="#137333">手艺</text>
+      <rect x="885" y="229" width="52" height="22" rx="11" fill="#fff"/><text x="911" y="245" fill="#a52714">格式</text>
+    </g>
+
+    <!-- 3 -->
+    <rect x="660" y="420" width="290" height="108" rx="18" fill="#e6f4ea" stroke="#34a853" stroke-width="2" filter="url(#shadow-loop)"/>
+    <circle cx="697" cy="457" r="20" fill="#188038"/><text x="697" y="464" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">3</text>
+    <text x="731" y="454" font-size="19" font-weight="700" fill="#137333">只改对应那一层</text>
+    <text x="695" y="485" font-size="13.5" fill="#3f684c">不要一次改三个地方</text>
+    <text x="695" y="507" font-size="13.5" fill="#3f684c">否则不知道是哪一处起了作用</text>
+
+    <!-- 4 -->
+    <rect x="50" y="420" width="290" height="108" rx="18" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2" filter="url(#shadow-loop)"/>
+    <circle cx="87" cy="457" r="20" fill="#1a73e8"/><text x="87" y="464" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">4</text>
+    <text x="121" y="454" font-size="19" font-weight="700" fill="#174ea6">跑评测，看通过数</text>
+    <text x="85" y="485" font-size="13.5" fill="#355579">上升 → 可以发布</text>
+    <text x="85" y="507" font-size="13.5" fill="#355579">下降或不变 → 回到第 2 步重新归类</text>
+
+    <!-- 5 -->
+    <rect x="40" y="150" width="280" height="110" rx="18" fill="#f3e8fd" stroke="#9334e6" stroke-width="2" filter="url(#shadow-loop)"/>
+    <circle cx="77" cy="187" r="20" fill="#7b1fa2"/><text x="77" y="194" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">5</text>
+    <text x="111" y="184" font-size="19" font-weight="700" fill="#6d1b9a">发布并记录版本</text>
+    <text x="75" y="216" font-size="13.5" fill="#684678">改了什么 · 为什么改</text>
+    <text x="75" y="238" font-size="13.5" fill="#684678">通过数从多少变到多少</text>
+
+    <rect x="260" y="590" width="480" height="40" rx="13" fill="#fdecea"/>
+    <text x="500" y="615" text-anchor="middle" font-size="14" font-weight="700" fill="#a52714">最常见的浪费：取数层坏了，却反复改提示词</text>
+  </svg>
+  </div>
+  <figcaption>优化不是直线，而是循环。评测集始终在圆心：没有通过数变化，就无法判断这次改动是改进还是退步。</figcaption>
+</figure>
+
+<div class="tw">
+  <table>
+    <tr><th>失败现象</th><th>属于哪层</th><th>改哪里</th><th>不要改哪里</th></tr>
+    <tr><td>查不到数、答案像编的</td><td><b>取数</b></td><td>MCP 勾选与权限</td><td>别去改提示词措辞</td></tr>
+    <tr><td>该做的步骤没做、顺序乱</td><td><b>规矩</b></td><td>提示词的工作流程段</td><td>别去改 Skill</td></tr>
+    <tr><td>步骤做了但结果不对</td><td><b>手艺</b></td><td>Skill 的步骤段</td><td>别去改提示词</td></tr>
+    <tr><td>内容对但格式乱</td><td><b>格式</b></td><td>输出格式段（加样例）</td><td>别去换模型</td></tr>
+    <tr><td>把旧数据说成实时</td><td><b>规矩</b></td><td>提示词加「标时间」</td><td>别去改数据集</td></tr>
+  </table>
+</div>
+
+<div class="fail">
+  <div class="h">⚠ 改错层的典型浪费</div>
+  <ul>
+    <li>明明数据没上中台，却在提示词里反复强调「一定要查数据」——写多少遍都不会生效，因为数据源根本不存在。</li>
+  </ul>
+</div>
+
+<h3>7.3 Agent 和 Skill 各自怎么优化</h3>
+
+<h4>优化 Agent：看三件事</h4>
+<ol class="numlist">
+  <li><strong>职责是否过宽。</strong>如果它经常答不属于它的事，说明岗位设宽了，拆成两个。</li>
+  <li><strong>工具是否过载。</strong>勾的数据集超过 4 个、Skill 超过 3 个，通常开始混乱。减到必需。</li>
+  <li><strong>是否缺反问。</strong>好的 Agent 在信息不全时会问，而不是猜。从不反问说明提示词里没要求。</li>
+</ol>
+
+<h4>优化 Skill：看三件事</h4>
+<ol class="numlist">
+  <li><strong>触发条件是否够具体。</strong>把「该被调用但没被调用」的案例收集起来，反推触发描述漏了什么。</li>
+  <li><strong>步骤是否可判定。</strong>逐条问自己「模型怎么知道这一步做完了」。答不上来的，就是愿望不是动作。</li>
+  <li><strong>边界是否被突破。</strong>把越界案例记下来，逐条补进边界段，并写上拒答原话。</li>
+</ol>
+
+<h3>7.4 版本与交接</h3>
+
+<ul>
+  <li><strong>每次改都记一行</strong>：日期、改了什么、为什么改、评测通过数从多少到多少。</li>
+  <li><strong>不要频繁小改。</strong>累积 3–5 个问题一起改，一次跑评测；改得太勤，无法判断是哪次修改起的作用。</li>
+  <li><strong>交接时留三样东西</strong>：提示词全文、Skill 全文、评测集。缺评测集，接手的人需要重新建立判断标准。</li>
+</ul>
+
+<hr>
+
+<!-- ============================ 配图总清单 ============================ -->
+<h2 class="chap" id="shotlist"><span class="num">附录</span><br>配图总清单</h2>
+
+<p>一次拍完，按顺序替换文档中的虚线占位块即可。<strong>每张图都必须带标注</strong>——没有标注的截图，员工看完还是不知道点哪。</p>
+
+<div class="tw">
+  <table>
+    <tr><th>编号</th><th>所在章节</th><th>拍哪里</th><th>必须标出来</th></tr>
+    <tr><td><b>图 4-1</b></td><td>4.2</td><td>首页 → 智能体列表 → 新建</td><td>智能体入口、新建按钮</td></tr>
+    <tr><td><b>图 4-2</b></td><td>4.2</td><td>编辑页上半部</td><td>名称框（写岗位名）、角色设定框（先写最小版）</td></tr>
+    <tr><td><b>图 4-3</b></td><td>4.3</td><td>工具 / MCP 配置区</td><td>正确勾选示例、写入类不勾、先保存再验证</td></tr>
+    <tr><td><b>图 4-4</b></td><td>4.4</td><td>技能选择区</td><td>已挂载示例、只挂一个</td></tr>
+    <tr><td><b>图 4-5</b></td><td>4.5</td><td>对话测试界面</td><td>成功取数 vs 诚实说「未接通」的对照</td></tr>
+    <tr><td><b>图 5-1</b></td><td>5.2</td><td>技能库 → 新建 → 编辑页</td><td>名称框、说明框（写什么时候用）、正文框（六段结构）</td></tr>
+    <tr><td><b>图 5-2</b></td><td>5.5</td><td>Skill 试跑 + 发布后条目</td><td>输出表格（格式固定）、技能库说明文字</td></tr>
+  </table>
+</div>
+
+<div class="note">
+  <div class="h">拍照的三个技术要求</div>
+  <p><strong>1. 手机横屏拍，或用电脑截图后放大 1.5 倍。</strong>内网截图字号偏小，手机上会看不清。<br>
+  <strong>2. 一张图只讲一件事。</strong>需要同时展示两个区域时，宁可分两张。<br>
+  <strong>3. 打码要干净。</strong>真实机台编号、客户名、批次号，一律替换或虚化。这张图会流传出去。</p>
+</div>
+
+<div class="note warn">
+  <div class="h">如果你发现文字和图对不上</div>
+  <p>请优先相信图，然后告诉我改文字。文档刻意没写具体按钮名，就是为了让文字不依赖界面文案——但描述性的措辞仍可能和实际布局有出入，发现即改。</p>
+</div>
+
+<hr>
+
+<footer>
+  <p>判断一件工作值不值得建成智能体，标准只有一条：<strong>它是不是反复发生、做法相对固定</strong>。一次性任务不必建，反复发生的才值得维护。</p>
+  <p style="margin-top:16px;color:#9aa2ac;">内部培训材料 · 请勿外传 · 配图补齐后即为正式版</p>
+</footer>
+
+</div>
+<a href="#index" class="backtop">↑ 索引</a>
+<script>
+  // 手机端宽图默认展示主干区域；用户仍可左右滑动查看完整内容。
+  function centerDiagrams(){
+    if(window.innerWidth > 700) return;
+    document.querySelectorAll('.diagram-scroll').forEach(function(box){
+      if(box.dataset.touched === '1') return;
+      box.scrollLeft = Math.max(0, (box.scrollWidth - box.clientWidth) / 2);
+    });
+  }
+  document.querySelectorAll('.diagram-scroll').forEach(function(box){
+    box.addEventListener('touchstart', function(){ box.dataset.touched = '1'; }, {passive:true});
+    box.addEventListener('wheel', function(){ box.dataset.touched = '1'; }, {passive:true});
+  });
+  window.addEventListener('load', centerDiagrams);
+  window.addEventListener('resize', centerDiagrams);
+</script>
+</body>
+</html>
